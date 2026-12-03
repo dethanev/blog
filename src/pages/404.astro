@@ -11,7 +11,7 @@ import Sticker from "~/components/Sticker.astro";
       <span class="digit m-in-pop" style="--i:2">4</span>
     </div>
 
-    <h1 class="title grid-clear m-in" style="--i:3">這裡沒有東西。</h1>
+    <h1 class="title grid-clear m-in" style="--i:3" data-push>這裡沒有東西。</h1>
     <p class="sub grid-clear m-in" style="--i:4">
       你可能點到一個被搬走的連結，或網址打錯了。
       <br/>
@@ -51,7 +51,7 @@ import Sticker from "~/components/Sticker.astro";
     border: 5px solid var(--ink);
     background: var(--paper);
     padding: 0 0.15em;
-    box-shadow: 10px 10px 0 0 var(--shadow-color);
+    box-shadow: calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
     transform: rotate(-3deg);
   }
   .digit:nth-child(2) { transform: rotate(2deg); background: var(--accent-pink); color: var(--text-on-pink); border-color: var(--ink); }

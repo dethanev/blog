@@ -46,7 +46,7 @@ const { postId } = Astro.props;
   }
   .clap:hover {
     transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0 0 var(--shadow-color);
+    box-shadow: calc(9px * var(--sx)) calc(9px * var(--sy)) 0 0 var(--shadow-color);
   }
   .clap .emoji {
     font-size: 1.5rem;

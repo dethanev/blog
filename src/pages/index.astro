@@ -71,11 +71,11 @@ const marqueeItems = [
   <!-- Live labs -->
   <section class="section" aria-labelledby="live-labs-title">
     <header class="section-head grid-clear" data-reveal>
-      <h2 id="live-labs-title" class="section-title">LIVE LABS</h2>
+      <h2 id="live-labs-title" class="section-title" data-scramble data-push>LIVE LABS</h2>
       <a href="/projects/" class="see-all">全部作品 →</a>
     </header>
 
-    <div class="labs-grid" data-stagger>
+    <div class="labs-grid" data-stagger data-velocity>
       {liveLabs.map((p) => (
         <article class:list={["lab-card brutal-border-thick brutal-shadow", `card-${p.color}`]} data-stagger-item>
           {p.image && (
@@ -108,13 +108,13 @@ const marqueeItems = [
   <!-- Latest posts -->
   <section class="section">
     <header class="section-head grid-clear" data-reveal>
-      <h2 class="section-title latest-posts-title">
+      <h2 class="section-title latest-posts-title" data-scramble data-push>
         <span>LATEST</span><span>POSTS</span>
       </h2>
       <a href="/blog/" class="see-all">全部文章 →</a>
     </header>
 
-    <div class="posts-grid">
+    <div class="posts-grid" data-velocity>
       {posts.map((p, i) => (
         <PostCard
           href={`/blog/${p.id}/`}
@@ -137,7 +137,7 @@ const marqueeItems = [
     <div class="h-track" data-h-track>
       <div class="h-intro">
         <div class="h-heading">
-          <h2 class="h-title">
+          <h2 class="h-title" data-scramble data-push>
             <span class="line">SELECTED</span>
             <span class="line accent">WORK.</span>
           </h2>
@@ -186,11 +186,11 @@ const marqueeItems = [
   <!-- Stack -->
   <section class="section">
     <header class="section-head grid-clear" data-reveal>
-      <h2 class="section-title">STACK &amp; TOOLS</h2>
+      <h2 class="section-title" data-scramble data-push>STACK &amp; TOOLS</h2>
       <Sticker text="✦ 隨時換" color="pink" rotate={0} size="sm" />
     </header>
 
-    <div class="stack-grid" data-stagger>
+    <div class="stack-grid" data-stagger data-velocity>
       {stack.map((s) => (
         <div class="stack-item brutal-border-thick brutal-shadow-sm" data-stagger-item>
           <div class="stack-name">{s.name}</div>
@@ -383,7 +383,7 @@ const marqueeItems = [
   }
   .stack-item:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 0 var(--shadow-color);
+    box-shadow: calc(5px * var(--sx)) calc(5px * var(--sy)) 0 0 var(--shadow-color);
   }
   .stack-name {
     font-family: var(--font-display);
@@ -454,7 +454,7 @@ const marqueeItems = [
     background: var(--accent-pink);
     color: var(--text-on-pink);
     border: 4px solid var(--ink);
-    box-shadow: 6px 6px 0 0 var(--shadow-color);
+    box-shadow: calc(6px * var(--sx)) calc(6px * var(--sy)) 0 0 var(--shadow-color);
     padding: 0.08em 0.15em;
     box-sizing: border-box;
     margin-top: 0.1em;
@@ -507,7 +507,7 @@ const marqueeItems = [
   }
   .h-card:hover {
     transform: rotate(0deg) translate(-4px, -4px);
-    box-shadow: 10px 10px 0 0 var(--shadow-color);
+    box-shadow: calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
     z-index: 2;
   }
   .h-card.card-paper { background: var(--paper); }
@@ -700,11 +700,11 @@ const marqueeItems = [
   .cta-inner:hover,
   .cta-inner:focus-visible {
     transform: translate(-4px, -4px);
-    box-shadow: 12px 12px 0 0 var(--shadow-color);
+    box-shadow: calc(12px * var(--sx)) calc(12px * var(--sy)) 0 0 var(--shadow-color);
   }
   .cta-inner:active {
     transform: translate(2px, 2px);
-    box-shadow: 4px 4px 0 0 var(--shadow-color);
+    box-shadow: calc(4px * var(--sx)) calc(4px * var(--sy)) 0 0 var(--shadow-color);
   }
   .cta-inner:focus-visible {
     outline: 4px solid var(--focus-ring);
@@ -738,7 +738,7 @@ const marqueeItems = [
     border: 3px solid var(--ink);
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 4px 4px 0 0 var(--shadow-color);
+    box-shadow: calc(4px * var(--sx)) calc(4px * var(--sy)) 0 0 var(--shadow-color);
     font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 800;
@@ -748,11 +748,11 @@ const marqueeItems = [
   .cta-inner:hover .live-badge,
   .cta-inner:focus-visible .live-badge {
     transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 0 var(--shadow-color);
+    box-shadow: calc(6px * var(--sx)) calc(6px * var(--sy)) 0 0 var(--shadow-color);
   }
   .cta-inner:active .live-badge {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 0 var(--shadow-color);
+    box-shadow: calc(1px * var(--sx)) calc(1px * var(--sy)) 0 0 var(--shadow-color);
   }
   .live-dot {
     width: 0.6rem;

@@ -70,7 +70,7 @@ const isActive = (href: string) =>
     background: var(--accent-pink);
     color: var(--text-on-pink);
     border: 2.5px solid var(--ink);
-    box-shadow: 3px 3px 0 0 var(--shadow-color);
+    box-shadow: calc(3px * var(--sx)) calc(3px * var(--sy)) 0 0 var(--shadow-color);
     padding: 0.1em 0.4em;
     font-weight: 900;
     font-size: 1.1rem;

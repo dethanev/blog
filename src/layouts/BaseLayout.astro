@@ -188,10 +188,25 @@ const fontFaceCSS = `
         }
         document.addEventListener("click", function (e) {
           nameCard(e.target instanceof Element ? e.target.closest(".post-card a") : null);
+          // Keyboard activation reports 0,0; new tabs and same-page anchors never transition.
+          var link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+          if (!link || e.detail === 0 || link.target === "_blank" || link.getAttribute("href").charAt(0) === "#") return;
+          try {
+            sessionStorage.setItem("vt-o", Math.round(e.clientX) + "px " + Math.round(e.clientY) + "px");
+          } catch (err) {}
         });
         window.addEventListener("pagereveal", function (e) {
           if (!e.viewTransition) return;
           root.classList.add("vt-arrive");
+          try {
+            var origin = sessionStorage.getItem("vt-o");
+            sessionStorage.removeItem("vt-o");
+            if (origin && /^\d+px \d+px$/.test(origin)) {
+              root.style.setProperty("--vt-o", origin);
+              root.classList.add("vt-burst");
+              e.viewTransition.finished.finally(function () { root.classList.remove("vt-burst"); });
+            }
+          } catch (err) {}
           var nav = window["navigation"];
           var from = nav && nav.activation && nav.activation.from;
           if (!from || !from.url) return;
@@ -247,12 +262,14 @@ const fontFaceCSS = `
       }
 
       async function bootCore() {
-        const [{ initInteractions }, { initMascot }] = await Promise.all([
+        const [{ initInteractions }, { initMascot }, { initAlive }] = await Promise.all([
           import("~/scripts/interactions"),
           import("~/scripts/mascot"),
+          import("~/scripts/alive"),
         ]);
         runInit(initInteractions);
         runInit(initMascot);
+        runInit(initAlive);
       }
 
       async function bootMotion() {

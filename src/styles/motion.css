@@ -36,7 +36,7 @@
 .m-in,
 .m-in-pop,
 .m-in-slide {
-  animation: m-drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: m-drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
   animation-delay: calc(var(--i, 0) * 80ms + 60ms);
 }
 .m-in-pop {
@@ -54,7 +54,7 @@ html.m-ready [data-stagger]:not(.is-in) [data-stagger-item] {
   opacity: 0;
 }
 html.m-ready [data-reveal].is-in {
-  animation: m-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: m-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 html.m-ready [data-reveal="pop"].is-in {
@@ -62,7 +62,7 @@ html.m-ready [data-reveal="pop"].is-in {
   animation-duration: 0.5s;
 }
 html.m-ready [data-stagger].is-in [data-stagger-item] {
-  animation: m-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: m-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 
@@ -97,6 +97,18 @@ html.m-ready .prose-body :is(pre, img, figure).is-in {
 ::view-transition-new(root) {
   animation: vt-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.08s both;
 }
+/* The new page bursts open from wherever the visitor clicked
+   (--vt-o is set by the head script on pagereveal). */
+@keyframes vt-burst {
+  from { clip-path: circle(0 at var(--vt-o, 50% 50%)); }
+  to { clip-path: circle(150vmax at var(--vt-o, 50% 50%)); }
+}
+html.vt-burst::view-transition-new(root) {
+  animation: vt-burst 0.62s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+html.vt-burst::view-transition-old(root) {
+  animation: vt-out 0.62s ease-in both;
+}
 ::view-transition-group(*) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
@@ -109,7 +121,22 @@ html.vt-arrive .mascot-dock {
   animation: none;
 }
 
+/* Glyph push (alive.ts splits [data-push] titles on fine pointers). */
+.push-word {
+  white-space: nowrap;
+}
+.push-ch {
+  display: inline-block;
+}
+
+/* Scroll velocity: grids lean into fast scrolling (set by scroll-anims.ts). */
+[data-velocity] {
+  transform: skewY(calc(var(--vel, 0) * 1deg));
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-velocity] { transform: none; }
   .m-in,
   .m-in-pop,
   .m-in-slide {

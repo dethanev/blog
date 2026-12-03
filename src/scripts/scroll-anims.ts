@@ -152,6 +152,28 @@ function initHorizontalScroll() {
   });
 }
 
+// Grids tagged [data-velocity] lean with scroll speed, then spring back.
+function initScrollVelocity() {
+  if (!document.querySelector("[data-velocity]")) return;
+  const root = document.documentElement;
+  const proxy = { vel: 0 };
+  const setVel = gsap.quickTo(proxy, "vel", {
+    duration: 0.5,
+    ease: "power3.out",
+    onUpdate: () => root.style.setProperty("--vel", proxy.vel.toFixed(3)),
+  });
+  const settle = gsap.delayedCall(0.1, () => setVel(0)).pause();
+  ScrollTrigger.create({
+    start: 0,
+    end: "max",
+    onUpdate: (self) => {
+      const v = gsap.utils.clamp(-2.5, 2.5, self.getVelocity() / -900);
+      setVel(v);
+      settle.restart(true);
+    },
+  });
+}
+
 export function initScrollAnimations() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
@@ -162,6 +184,7 @@ export function initScrollAnimations() {
     initHorizontalScroll();
     initReadingProgress();
     initHeadingUnderlines();
+    initScrollVelocity();
 
     ScrollTrigger.refresh();
   });

@@ -11,9 +11,9 @@ const otherProjects = projects.filter((p) => !p.featured);
 <BaseLayout title="作品" description="Dethanev 的作品集：已上線的 QuizLab 智慧考題學習實驗室、AlgoLab 演算法視覺化實驗室，以及 App 原型與專案練習。">
   <section class="projects">
     <header class="head grid-clear">
-      <h1 class="big-title">
+      <h1 class="big-title" data-push>
         <span class="line m-in" style="--i:0">作品</span>
-        <span class="line accent m-in" style="--i:1">WORK.</span>
+        <span class="line accent m-in" style="--i:1" data-scramble>WORK.</span>
       </h1>
     </header>
 
@@ -131,7 +131,7 @@ const otherProjects = projects.filter((p) => !p.featured);
     background: var(--accent-pink);
     color: var(--text-on-pink);
     border: 4px solid var(--ink);
-    box-shadow: 8px 8px 0 0 var(--shadow-color);
+    box-shadow: calc(8px * var(--sx)) calc(8px * var(--sy)) 0 0 var(--shadow-color);
     padding: 0.08em 0.15em 0.1em;
     display: inline-block;
     margin-top: 0.1em;

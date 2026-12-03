@@ -31,7 +31,7 @@ const project = projects.find((p) => p.id === post.data.project);
         <span class="sep">/</span>
         <ViewCounter scope="post" viewKey={post.id} />
       </div>
-      <h1 class="post-title" style={`view-transition-name:${postTransitionName(post.id)}`}>
+      <h1 class="post-title" data-push style={`view-transition-name:${postTransitionName(post.id)}`}>
         {titleLines.map((line: string, i: number) => <span class="m-in" style={`--i:${i + 1}`}>{line}</span>)}
       </h1>
       <p class="post-desc m-in" style={`--i:${titleLines.length + 1}`}>{description}</p>
@@ -94,7 +94,7 @@ const project = projects.find((p) => p.id === post.data.project);
     border: 4px solid var(--ink);
     background: var(--paper);
     padding: 2rem 1.8rem 1.8rem;
-    box-shadow: 10px 10px 0 0 var(--shadow-color);
+    box-shadow: calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
     margin-bottom: 3rem;
     transform: rotate(-0.6deg);
   }

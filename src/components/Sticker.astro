@@ -49,7 +49,7 @@ const sizeMap = {
   }
   .sticker:hover {
     transform: rotate(0deg) translate(-2px, -2px);
-    box-shadow: 5px 5px 0 0 var(--shadow-color);
+    box-shadow: calc(5px * var(--sx)) calc(5px * var(--sy)) 0 0 var(--shadow-color);
   }
   .sticker-pink { background: var(--accent-pink); color: var(--text-on-pink); border-color: var(--ink); }
   .sticker-yellow { background: var(--accent-yellow); color: var(--text-on-yellow); border-color: var(--ink); }

@@ -168,9 +168,9 @@ const stackGroups = [
 <BaseLayout title="關於" description="關於 Dethanev：Dethanev 的個人介紹、作品集與開發紀錄。台灣資工學生，專注 App、後端服務、自架系統與資料驅動應用。">
   <section class="about">
     <div class="hero-block grid-clear">
-      <h1 class="big-title">
+      <h1 class="big-title" data-push>
         <span class="line m-in" style="--i:0">關於</span>
-        <span class="line accent m-in" style="--i:1">DETHANEV.</span>
+        <span class="line accent m-in" style="--i:1" data-scramble>DETHANEV.</span>
       </h1>
       <div class="hero-copy">
         <div class="hero-line m-in-slide" style="--i:2">
@@ -290,7 +290,7 @@ const stackGroups = [
       <h2 class="block-title" data-reveal="pop">
         <span class="badge yellow">stack</span>
       </h2>
-      <div class="stack-groups">
+      <div class="stack-groups" data-push-items=".stack-group h3, .stack-group div a">
         {stackGroups.map((group, groupIndex) => (
           <section class="stack-group">
             <h3>
@@ -428,7 +428,7 @@ const stackGroups = [
     background: var(--accent-pink);
     color: var(--text-on-pink);
     border: 4px solid var(--ink);
-    box-shadow: 8px 8px 0 0 var(--shadow-color);
+    box-shadow: calc(8px * var(--sx)) calc(8px * var(--sy)) 0 0 var(--shadow-color);
     padding: 0.08em 0.15em 0.1em;
     display: inline-block;
     transform: rotate(0deg);
@@ -938,7 +938,7 @@ const stackGroups = [
     text-decoration: none !important;
     background: var(--paper);
     border: 2px solid var(--ink);
-    box-shadow: 2px 2px 0 0 var(--shadow-color);
+    box-shadow: calc(2px * var(--sx)) calc(2px * var(--sy)) 0 0 var(--shadow-color);
     padding: 0.16rem 0.5rem;
     transform: rotate(var(--tilt));
     transition: transform 0.15s ease, background-color 0.15s ease;

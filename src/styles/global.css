@@ -45,9 +45,13 @@
   --text-on-cyan: #071718;
   --text-on-blue: #07151c;
   --shadow-color: var(--color-ink);
-  --shadow: 6px 6px 0 0 var(--shadow-color);
-  --shadow-sm: 3px 3px 0 0 var(--shadow-color);
-  --shadow-lg: 10px 10px 0 0 var(--shadow-color);
+  /* Light source: alive.ts moves --sx/--sy with the pointer so every hard
+     shadow leans away from the cursor. Defaults keep the classic offset. */
+  --sx: 1;
+  --sy: 1;
+  --shadow: calc(6px * var(--sx)) calc(6px * var(--sy)) 0 0 var(--shadow-color);
+  --shadow-sm: calc(3px * var(--sx)) calc(3px * var(--sy)) 0 0 var(--shadow-color);
+  --shadow-lg: calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
   --focus-ring: #5f46df;
   --marker-strength: 82%;
 }
@@ -210,12 +214,12 @@ body::before {
 
 @utility brutal-hover {
   &:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 9px 9px 0 0 var(--shadow-color);
+    transform: translate(calc(-3px * var(--sx)), calc(-3px * var(--sy)));
+    box-shadow: calc(9px * var(--sx)) calc(9px * var(--sy)) 0 0 var(--shadow-color);
   }
   &:active {
     transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 0 var(--shadow-color);
+    box-shadow: calc(2px * var(--sx)) calc(2px * var(--sy)) 0 0 var(--shadow-color);
   }
 }
 
