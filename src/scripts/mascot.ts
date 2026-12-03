@@ -148,6 +148,7 @@ export function initMascot() {
         document.elementsFromPoint(px, py).some((el) => !dock.contains(el) && el.matches(TEXT)),
       );
       dock.toggleAttribute("data-away", covers);
+      dock.setAttribute("data-mascot-ready", "");
     });
   };
   window.addEventListener("scroll", updateAway, { passive: true });

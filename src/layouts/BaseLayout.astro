@@ -192,7 +192,8 @@ const fontFaceCSS = `
         window.addEventListener("pagereveal", function (e) {
           if (!e.viewTransition) return;
           root.classList.add("vt-arrive");
-          var from = window.navigation && navigation.activation && navigation.activation.from;
+          var nav = window["navigation"];
+          var from = nav && nav.activation && nav.activation.from;
           if (!from || !from.url) return;
           var path = new URL(from.url).pathname;
           nameCard(document.querySelector('.post-card a[href="' + path + '"]'));
@@ -220,7 +221,7 @@ const fontFaceCSS = `
             entry.target.classList.add("is-in");
             io.unobserve(entry.target);
           });
-        }, { rootMargin: "0px 0px -8% 0px" });
+        });
         document
           .querySelectorAll("[data-reveal], [data-stagger], .prose-body h2, .prose-body pre, .prose-body img, .prose-body figure")
           .forEach(function (el) {
