@@ -4,6 +4,7 @@ import Nav from "~/components/Nav.astro";
 import Footer from "~/components/Footer.astro";
 import ScrollProgress from "~/components/ScrollProgress.astro";
 import BackToTop from "~/components/BackToTop.astro";
+import Mascot from "~/components/Mascot.astro";
 import bricolageFont from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
 import jetbrainsFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import unboundedFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
@@ -175,6 +176,27 @@ const fontFaceCSS = `
         root.style.colorScheme = t;
         var themeColor = document.querySelector('meta[name="theme-color"]');
         if (themeColor) themeColor.setAttribute("content", t === "dark" ? "#0e0e14" : "#fff7e6");
+        if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          root.classList.add("m-ready");
+        }
+
+        // Only the card being opened (or returned to) shares a name with the
+        // post h1; naming every card would leave stray titles mid-transition.
+        function nameCard(link) {
+          var title = link && link.querySelector("[data-vt-name]");
+          if (title) title.style.viewTransitionName = title.getAttribute("data-vt-name");
+        }
+        document.addEventListener("click", function (e) {
+          nameCard(e.target instanceof Element ? e.target.closest(".post-card a") : null);
+        });
+        window.addEventListener("pagereveal", function (e) {
+          if (!e.viewTransition) return;
+          root.classList.add("vt-arrive");
+          var from = window.navigation && navigation.activation && navigation.activation.from;
+          if (!from || !from.url) return;
+          var path = new URL(from.url).pathname;
+          nameCard(document.querySelector('.post-card a[href="' + path + '"]'));
+        });
       })();
     </script>
   </head>
@@ -187,6 +209,30 @@ const fontFaceCSS = `
     </main>
     {showFooter && <Footer />}
     <BackToTop />
+    <Mascot />
+
+    <script is:inline>
+      (function () {
+        if (!document.documentElement.classList.contains("m-ready")) return;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        document
+          .querySelectorAll("[data-reveal], [data-stagger], .prose-body h2, .prose-body pre, .prose-body img, .prose-body figure")
+          .forEach(function (el) {
+            if (el.matches("[data-stagger]")) {
+              el.querySelectorAll("[data-stagger-item]").forEach(function (item, i) {
+                item.style.setProperty("--i", String(i));
+              });
+            }
+            io.observe(el);
+          });
+      })();
+    </script>
 
     <script>
       import { initThemeToggle } from "~/scripts/theme";
@@ -200,8 +246,12 @@ const fontFaceCSS = `
       }
 
       async function bootCore() {
-        const { initInteractions } = await import("~/scripts/interactions");
+        const [{ initInteractions }, { initMascot }] = await Promise.all([
+          import("~/scripts/interactions"),
+          import("~/scripts/mascot"),
+        ]);
         runInit(initInteractions);
+        runInit(initMascot);
       }
 
       async function bootMotion() {

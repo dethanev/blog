@@ -15,8 +15,8 @@ const friends = [
 ---
 
 <footer class="footer">
-  <div class="footer-grid">
-    <section class="block contact-block">
+  <div class="footer-grid" data-stagger>
+    <section class="block contact-block" data-stagger-item>
       <h3 class="block-title">
         <span class="badge badge-pink">say hi</span>
       </h3>
@@ -32,7 +32,7 @@ const friends = [
       </ul>
     </section>
 
-    <section class="block friends-block">
+    <section class="block friends-block" data-stagger-item>
       <h3 class="block-title">
         <span class="badge badge-violet">friends</span>
       </h3>
@@ -48,7 +48,7 @@ const friends = [
       </ul>
     </section>
 
-    <section class="block sign-block">
+    <section class="block sign-block" data-stagger-item>
       <p class="signoff">
         <span class="signoff-line">made with</span>
         <span class="badge badge-yellow rotate-it">Astro 7 · Tailwind v4 · GSAP</span>
@@ -60,7 +60,7 @@ const friends = [
     </section>
   </div>
 
-  <div class="big-mark" aria-hidden="true">Dethanev</div>
+  <div class="big-mark" aria-hidden="true" data-reveal>Dethanev</div>
 </footer>
 
 <style>

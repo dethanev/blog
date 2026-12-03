@@ -6,15 +6,15 @@ import Sticker from "./Sticker.astro";
   <div class="grid-bg" aria-hidden="true"></div>
 
   <div class="hero-inner">
-    <div class="kicker">
+    <div class="kicker m-in-slide">
       <span class="kicker-block">EST. 2026</span>
       <span class="kicker-dots">●●●</span>
       <span class="kicker-block kicker-block--alt">APP / WEB / SERVER</span>
     </div>
 
     <h1 class="hero-title heading-stroke" data-hero-title>
-      <span class="line">HEY,</span>
-      <span class="line">I'M <em>DETHANEV</em>.</span>
+      <span class="line m-in" style="--i:1">HEY,</span>
+      <span class="line m-in" style="--i:2">I'M <em>DETHANEV</em>.</span>
     </h1>
 
     <p class="hero-sub" aria-hidden="true">
@@ -28,7 +28,7 @@ import Sticker from "./Sticker.astro";
       <Sticker class="hero-sticker--yellow-right" text="✦ 讀文章 ✦" href="/blog/" color="yellow" rotate={0} size="md" />
     </div>
 
-    <div class="scroll-cue" aria-hidden="true">
+    <div class="scroll-cue m-in" style="--i:7" aria-hidden="true">
       <span>↓ scroll</span>
       <span class="bar"></span>
     </div>
@@ -36,6 +36,15 @@ import Sticker from "./Sticker.astro";
 </section>
 
 <style>
+  .hero-stickers > :global(*) {
+    animation: m-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+  .hero-stickers > :global(:nth-child(1)) { animation-delay: 0.38s; }
+  .hero-stickers > :global(:nth-child(2)) { animation-delay: 0.48s; }
+  .hero-stickers > :global(:nth-child(3)) { animation-delay: 0.58s; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-stickers > :global(*) { animation: none; }
+  }
   .hero {
     position: relative;
     min-height: 100dvh;

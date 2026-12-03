@@ -34,3 +34,10 @@ export function hashString(s: string): number {
   for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
   return h;
 }
+
+// Shared view-transition-name for a post's card title and its page h1.
+// Slugs may be non-ASCII, so a hash keeps names unique after sanitising.
+export function postTransitionName(postId: string): string {
+  const ascii = postId.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
+  return `post-${ascii}-${Math.abs(hashString(postId)).toString(36)}`;
+}

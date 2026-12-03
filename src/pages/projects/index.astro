@@ -12,13 +12,13 @@ const otherProjects = projects.filter((p) => !p.featured);
   <section class="projects">
     <header class="head grid-clear">
       <h1 class="big-title">
-        <span class="line">作品</span>
-        <span class="line accent">WORK.</span>
+        <span class="line m-in" style="--i:0">作品</span>
+        <span class="line accent m-in" style="--i:1">WORK.</span>
       </h1>
     </header>
 
     <section class="group" aria-labelledby="live-title">
-      <h2 id="live-title" class="block-title">
+      <h2 id="live-title" class="block-title" data-reveal="pop">
         <span class="badge">live labs</span>
       </h2>
       <div class="live-grid" data-stagger>
@@ -77,7 +77,7 @@ const otherProjects = projects.filter((p) => !p.featured);
     </section>
 
     <section class="group" aria-labelledby="more-title">
-      <h2 id="more-title" class="block-title">
+      <h2 id="more-title" class="block-title" data-reveal="pop">
         <span class="badge yellow">more work</span>
       </h2>
       <div class="more-grid" data-stagger>

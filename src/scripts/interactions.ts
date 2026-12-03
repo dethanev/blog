@@ -29,7 +29,7 @@ function getActiveLenis() {
   return (window as Window & { __siteLenis?: LenisHandle | null }).__siteLenis ?? null;
 }
 
-async function spawnConfetti(x: number, y: number, count = 8) {
+export async function spawnConfetti(x: number, y: number, count = 8) {
   const { gsap } = await loadMotionLibs();
   const layer = ensureLayer();
   for (let i = 0; i < count; i++) {
@@ -261,10 +261,19 @@ function initTagFilter() {
     });
 
     let visibleCount = 0;
+    const replay = document.documentElement.classList.contains("m-ready");
     cards.forEach((card) => {
       const visible = target === "all" || card.dataset.postCategory === target;
       card.hidden = !visible;
-      if (visible) visibleCount += 1;
+      if (!visible) return;
+      if (replay) {
+        // Re-run the reveal so the filtered set drops in one after another.
+        card.style.setProperty("--i", String(Math.min(visibleCount, 8)));
+        card.classList.remove("is-in");
+        void card.offsetWidth;
+        card.classList.add("is-in");
+      }
+      visibleCount += 1;
     });
     if (count) count.textContent = String(visibleCount);
   };

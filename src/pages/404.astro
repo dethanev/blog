@@ -4,15 +4,15 @@ import Sticker from "~/components/Sticker.astro";
 ---
 
 <BaseLayout title="404" description="這裡沒有東西。" noIndex showFooter={false}>
-  <section class="four-oh-four">
+  <section class="four-oh-four" data-mascot-lost>
     <div class="big">
-      <span class="digit">4</span>
-      <span class="digit middle">0</span>
-      <span class="digit">4</span>
+      <span class="digit m-in-pop" style="--i:0">4</span>
+      <span class="digit middle m-in-pop" style="--i:1">0</span>
+      <span class="digit m-in-pop" style="--i:2">4</span>
     </div>
 
-    <h1 class="title grid-clear">這裡沒有東西。</h1>
-    <p class="sub grid-clear">
+    <h1 class="title grid-clear m-in" style="--i:3">這裡沒有東西。</h1>
+    <p class="sub grid-clear m-in" style="--i:4">
       你可能點到一個被搬走的連結，或網址打錯了。
       <br/>
       要不要回 <a href="/">首頁</a> 或看看 <a href="/blog/">最新文章</a>？

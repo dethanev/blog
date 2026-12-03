@@ -25,18 +25,18 @@ const mainTimeline = [
   <section class="now">
     <header class="now-head grid-clear">
       <h1 class="title">
-        <span class="line">近況</span>
-        <span class="line now-word">NOW.</span>
+        <span class="line m-in" style="--i:0">近況</span>
+        <span class="line now-word m-in" style="--i:1">NOW.</span>
       </h1>
-      <p class="updated">
+      <p class="updated m-in-pop" style="--i:2">
         <span class="updated-label">last updated</span>
         <Sticker text={formatDate(updated)} color="lime" rotate={0} size="sm" />
       </p>
     </header>
 
-    <div class="grid">
+    <div class="grid" data-stagger>
       {items.map((it) => (
-        <div class:list={["card", "brutal-border-thick", "brutal-shadow", `card-${it.color}`, `card-${it.layout}`]}>
+        <div data-stagger-item class:list={["card", "brutal-border-thick", "brutal-shadow", `card-${it.color}`, `card-${it.layout}`]}>
           {it.layout === "feature" ? (
             <>
               <div class="feature-head">

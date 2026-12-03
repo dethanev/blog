@@ -1,0 +1,343 @@
+---
+// Site mascot: a CRT-headed robot. Behaviour lives in ~/scripts/mascot.ts;
+// this file only draws it and defines the CSS-driven moods and actions.
+---
+
+<div class="mascot-dock" data-mascot-dock>
+  <p class="mascot-bubble brutal-border brutal-shadow-sm" data-mascot-bubble aria-live="polite"></p>
+
+  <button type="button" class="mascot" data-mascot data-mood="idle" aria-label="吉祥物小機器人，點一下跟它玩">
+    <svg viewBox="0 0 100 118" aria-hidden="true" focusable="false">
+      <g class="m-body-all">
+        <!-- antenna -->
+        <line x1="50" y1="19" x2="50" y2="8" class="m-line" />
+        <circle cx="50" cy="7" r="4.5" class="m-led" />
+
+        <!-- legs -->
+        <rect x="36" y="99" width="9" height="12" rx="2" class="m-limb" />
+        <rect x="55" y="99" width="9" height="12" rx="2" class="m-limb" />
+
+        <!-- arms (rotate around the shoulder) -->
+        <g class="m-arm m-arm-l">
+          <path d="M31 82 L19 95" class="m-line" />
+          <circle cx="18" cy="96" r="4.5" class="m-limb" />
+        </g>
+        <g class="m-arm m-arm-r">
+          <path d="M69 82 L81 95" class="m-line" />
+          <circle cx="82" cy="96" r="4.5" class="m-limb" />
+        </g>
+
+        <!-- torso -->
+        <rect x="33" y="80" width="38" height="23" rx="4" class="m-shadow" />
+        <rect x="30" y="77" width="38" height="23" rx="4" class="m-torso" />
+        <circle cx="42" cy="88" r="3" class="m-btn" />
+        <rect x="49" y="86" width="12" height="4" rx="1" class="m-btn" />
+
+        <!-- head -->
+        <rect x="17" y="22" width="72" height="56" rx="7" class="m-shadow" />
+        <rect x="13" y="18" width="72" height="56" rx="7" class="m-head" />
+        <rect x="21" y="26" width="56" height="40" rx="4" class="m-screen" />
+
+        <!-- faces -->
+        <g class="m-face" data-face="idle">
+          <g class="m-eyes" data-mascot-eyes>
+            <rect x="34" y="37" width="7" height="10" rx="2" />
+            <rect x="57" y="37" width="7" height="10" rx="2" />
+          </g>
+          <path d="M44 55 Q49 59 54 55" />
+        </g>
+        <g class="m-face" data-face="happy">
+          <path d="M33 45 L37.5 39 L42 45" />
+          <path d="M56 45 L60.5 39 L65 45" />
+          <path d="M42 52 Q49 61 56 52 Z" class="m-fill" />
+        </g>
+        <g class="m-face" data-face="wow">
+          <circle cx="38" cy="43" r="5" />
+          <circle cx="60" cy="43" r="5" />
+          <circle cx="38" cy="43" r="1.6" class="m-fill" />
+          <circle cx="60" cy="43" r="1.6" class="m-fill" />
+          <path d="M45 56 L53 56" />
+        </g>
+        <g class="m-face" data-face="dizzy">
+          <path d="M34 39 L42 47 M42 39 L34 47" />
+          <path d="M56 39 L64 47 M64 39 L56 47" />
+          <path d="M42 57 Q45.5 53 49 57 Q52.5 61 56 57" />
+        </g>
+        <g class="m-face" data-face="love">
+          <path d="M38 48 L33 43 A3 3 0 0 1 38 39.5 A3 3 0 0 1 43 43 Z" class="m-fill m-heart" />
+          <path d="M60 48 L55 43 A3 3 0 0 1 60 39.5 A3 3 0 0 1 65 43 Z" class="m-fill m-heart" />
+          <path d="M44 54 Q49 59 54 54" />
+        </g>
+        <g class="m-face" data-face="sleep">
+          <path d="M33 44 Q37.5 47 42 44" />
+          <path d="M56 44 Q60.5 47 65 44" />
+          <path d="M46 56 L52 56" />
+          <text x="66" y="35" class="m-z">z</text>
+        </g>
+        <g class="m-face" data-face="lost">
+          <text x="38" y="49" class="m-q">?</text>
+          <text x="60" y="49" class="m-q">?</text>
+          <path d="M44 57 Q49 54 54 57" />
+        </g>
+      </g>
+    </svg>
+  </button>
+
+  <button type="button" class="mascot-close" data-mascot-close aria-label="收起吉祥物">×</button>
+  <button type="button" class="mascot-reopen brutal-border brutal-shadow-sm" data-mascot-reopen aria-label="叫出吉祥物">
+    <span aria-hidden="true">◉</span>
+  </button>
+</div>
+
+<style>
+  .mascot-dock {
+    --mascot-w: 88px;
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 40;
+    width: var(--mascot-w);
+    view-transition-name: mascot;
+    animation: m-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.5s backwards;
+    transition: translate 0.35s cubic-bezier(0.5, 0, 0.3, 1.2);
+  }
+  .mascot-dock[data-away] {
+    translate: calc(100% + 2rem) 0;
+  }
+  .mascot-dock[data-away] .mascot-bubble {
+    opacity: 0;
+  }
+
+  .mascot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .mascot:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  .mascot svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Drawing */
+  .mascot :global(.m-line) { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+  .mascot :global(.m-limb) { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+  .mascot :global(.m-shadow) { fill: var(--shadow-color); }
+  .mascot :global(.m-head) { fill: var(--accent-yellow); stroke: var(--ink); stroke-width: 3.5; }
+  .mascot :global(.m-torso) { fill: var(--accent-pink); stroke: var(--ink); stroke-width: 3.5; }
+  .mascot :global(.m-btn) { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .mascot :global(.m-screen) { fill: #15151d; stroke: var(--ink); stroke-width: 3; }
+  .mascot :global(.m-led) {
+    fill: var(--accent-pink);
+    stroke: var(--ink);
+    stroke-width: 3;
+    animation: m-led 2.4s ease-in-out infinite;
+  }
+
+  .mascot :global(.m-face) {
+    display: none;
+    fill: none;
+    stroke: #c6f25a;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mascot :global(.m-face .m-fill),
+  .mascot :global(.m-eyes rect) { fill: #c6f25a; stroke: none; }
+  .mascot :global(.m-face text) {
+    fill: #c6f25a;
+    stroke: none;
+    font: 800 15px/1 var(--font-mono);
+    text-anchor: middle;
+  }
+  .mascot :global(.m-face .m-z) { font-size: 11px; }
+
+  .mascot[data-mood="idle"] :global([data-face="idle"]),
+  .mascot[data-mood="happy"] :global([data-face="happy"]),
+  .mascot[data-mood="wow"] :global([data-face="wow"]),
+  .mascot[data-mood="dizzy"] :global([data-face="dizzy"]),
+  .mascot[data-mood="love"] :global([data-face="love"]),
+  .mascot[data-mood="sleep"] :global([data-face="sleep"]),
+  .mascot[data-mood="lost"] :global([data-face="lost"]) {
+    display: inline;
+  }
+
+  .mascot :global(.m-eyes) { transition: transform 0.15s ease-out; }
+  .mascot :global(.m-eyes rect) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: m-blink 4.2s infinite;
+  }
+  .mascot :global(.m-heart) { transform-box: fill-box; transform-origin: center; animation: m-beat 0.6s ease-in-out infinite; }
+  .mascot :global(.m-z) { animation: m-float 1.6s ease-in-out infinite; }
+
+  /* Actions (set by data-act, cleared by script) */
+  .mascot :global(.m-arm) { transform-box: view-box; }
+  .mascot :global(.m-arm-r) { transform-origin: 69px 82px; }
+  .mascot :global(.m-arm-l) { transform-origin: 31px 82px; }
+  .mascot :global(.m-body-all) { transform-box: view-box; transform-origin: 50px 111px; }
+
+  .mascot[data-act="wave"] :global(.m-arm-r) { animation: m-wave 0.5s ease-in-out 3; }
+  .mascot[data-act="jump"] :global(.m-body-all) { animation: m-jump 0.55s cubic-bezier(0.3, 0, 0.3, 1); }
+  .mascot[data-act="spin"] :global(.m-body-all) { animation: m-spin 0.7s cubic-bezier(0.5, 0, 0.3, 1.3); }
+  .mascot[data-act="search"] :global(.m-body-all) { animation: m-search 0.8s ease-in-out; }
+  .mascot[data-act="cheer"] :global(.m-arm-r) { animation: m-wave 0.35s ease-in-out 4; }
+  .mascot[data-act="cheer"] :global(.m-arm-l) { animation: m-wave-l 0.35s ease-in-out 4; }
+  .mascot[data-act="cheer"] :global(.m-body-all) { animation: m-jump 0.7s cubic-bezier(0.3, 0, 0.3, 1) 2; }
+  .mascot[data-mood="lost"] :global(.m-body-all) { animation: m-look 2.6s ease-in-out infinite; }
+
+  @keyframes m-led { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes m-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 0.1; } }
+  @keyframes m-beat { 0%, 100% { scale: 1; } 50% { scale: 1.2; } }
+  @keyframes m-float { 0%, 100% { translate: 0 0; opacity: 1; } 50% { translate: 2px -3px; opacity: 0.5; } }
+  @keyframes m-wave { 0%, 100% { rotate: 0deg; } 50% { rotate: -110deg; } }
+  @keyframes m-wave-l { 0%, 100% { rotate: 0deg; } 50% { rotate: 110deg; } }
+  @keyframes m-jump {
+    0%, 100% { translate: 0 0; scale: 1 1; }
+    15% { translate: 0 0; scale: 1.08 0.9; }
+    50% { translate: 0 -22px; scale: 0.95 1.06; }
+    85% { translate: 0 0; scale: 1.06 0.94; }
+  }
+  @keyframes m-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @keyframes m-search {
+    0%, 100% { rotate: 0deg; translate: 0 0; }
+    25% { rotate: -8deg; translate: -4px 0; }
+    50% { rotate: 6deg; translate: 4px 0; }
+    75% { rotate: -4deg; translate: -2px 0; }
+  }
+  @keyframes m-look { 0%, 100% { rotate: 0deg; } 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+
+  /* Speech bubble */
+  .mascot-bubble {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    margin: 0;
+    padding: 0.35rem 0.65rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 0.85rem/1.3 var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transform-origin: 80% 100%;
+    transition: opacity 0.15s ease, scale 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+  .mascot-bubble.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* Collapse / reopen */
+  .mascot-close {
+    position: absolute;
+    top: 6px;
+    left: -6px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 14px/1 var(--font-mono);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .mascot-dock:hover .mascot-close,
+  .mascot-close:focus-visible {
+    opacity: 1;
+  }
+  .mascot-reopen {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    padding: 0;
+    background: var(--accent-yellow);
+    color: var(--text-on-yellow);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .mascot-dock[data-collapsed] {
+    width: 36px;
+  }
+  .mascot-dock[data-collapsed] .mascot,
+  .mascot-dock[data-collapsed] .mascot-close,
+  .mascot-dock[data-collapsed] .mascot-bubble {
+    display: none;
+  }
+  .mascot-dock[data-collapsed] .mascot-reopen {
+    display: grid;
+  }
+
+  /* Phones: bottom-left (BackToTop owns bottom-right), smaller, peeking in
+     from the edge. */
+  @media (max-width: 720px) {
+    .mascot-dock {
+      --mascot-w: 62px;
+      right: auto;
+      left: 0;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .mascot-dock[data-away] {
+      translate: calc(-100% - 2rem) 0;
+    }
+    .mascot {
+      translate: -28% 0;
+    }
+    .mascot:focus-visible,
+    .mascot[data-act] {
+      translate: 0 0;
+    }
+    .mascot-close {
+      opacity: 1;
+      left: auto;
+      right: -8px;
+    }
+    .mascot-bubble {
+      right: auto;
+      left: 0.5rem;
+      transform-origin: 20% 100%;
+    }
+    .mascot-dock[data-collapsed] {
+      left: 0.75rem;
+    }
+    .mascot-reopen {
+      right: auto;
+      left: 0;
+    }
+  }
+
+  @media (hover: none) {
+    .mascot-close { opacity: 1; }
+  }
+
+  @media print {
+    .mascot-dock { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mascot-dock,
+    .mascot :global(*) {
+      animation: none !important;
+    }
+  }
+</style>

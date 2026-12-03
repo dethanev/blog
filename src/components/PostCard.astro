@@ -1,6 +1,6 @@
 ---
 import TagPill from "./TagPill.astro";
-import { formatDate, pickTilt, hashString } from "~/lib/utils";
+import { formatDate, pickTilt, hashString, postTransitionName } from "~/lib/utils";
 
 interface Props {
   href: string;
@@ -28,6 +28,7 @@ const {
 } = Astro.props;
 const tilt = tiltOverride ?? pickTilt(hashString(title) + index);
 const Heading = headingLevel;
+const transitionName = postTransitionName(href.replace(/^\/blog\/|\/$/g, ""));
 ---
 
 <article
@@ -43,7 +44,7 @@ const Heading = headingLevel;
       <span class="dot">·</span>
       <span class="hint">read →</span>
     </div>
-    <Heading class="title">{title}</Heading>
+    <Heading class="title" data-vt-name={transitionName}>{title}</Heading>
     <p class="desc">{description}</p>
     <div class="tags">
       {tags.map((t) => <TagPill tag={t} />)}

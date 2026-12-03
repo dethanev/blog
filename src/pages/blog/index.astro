@@ -32,8 +32,8 @@ const categoryCounts = Object.fromEntries(
     <div class="head-inner">
       <h1 class="sr-only">所有文章</h1>
 
-      <div class="category-grid" aria-label="文章分類">
-        <button type="button" class="category-card category-all is-active" data-category-filter="all" aria-pressed="true">
+      <div class="category-grid" aria-label="文章分類" data-stagger>
+        <button type="button" class="category-card category-all is-active" data-category-filter="all" aria-pressed="true" data-stagger-item>
           <span class="category-top"><span class="category-mark">ALL</span><strong>{posts.length}</strong></span>
           <span class="category-label">全部文章</span>
           <span class="category-description">一次看看所有內容</span>
@@ -43,6 +43,7 @@ const categoryCounts = Object.fromEntries(
             type="button"
             class:list={["category-card", `category-${category.color}`]}
             data-category-filter={category.id}
+            data-stagger-item
             aria-pressed="false"
           >
             <span class="category-top"><span class="category-mark">{category.mark}</span><strong>{categoryCounts[category.id]}</strong></span>

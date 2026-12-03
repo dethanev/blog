@@ -4,7 +4,7 @@ import TagPill from "~/components/TagPill.astro";
 import ClapButton from "~/components/ClapButton.astro";
 import Comments from "~/components/Comments.astro";
 import ViewCounter from "~/components/ViewCounter.astro";
-import { formatDate, readingTime } from "~/lib/utils";
+import { formatDate, readingTime, postTransitionName } from "~/lib/utils";
 import type { CollectionEntry } from "astro:content";
 import { projects } from "~/data/projects";
 
@@ -24,18 +24,18 @@ const project = projects.find((p) => p.id === post.data.project);
 <BaseLayout title={title} description={description} article={{ publishedTime: date, tags }}>
   <article class="post">
     <header class="post-header">
-      <div class="header-meta">
+      <div class="header-meta m-in-slide">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         <span class="sep">/</span>
         <span>{minutes} 分鐘</span>
         <span class="sep">/</span>
         <ViewCounter scope="post" viewKey={post.id} />
       </div>
-      <h1 class="post-title">
-        {titleLines.map((line: string) => <span>{line}</span>)}
+      <h1 class="post-title" style={`view-transition-name:${postTransitionName(post.id)}`}>
+        {titleLines.map((line: string, i: number) => <span class="m-in" style={`--i:${i + 1}`}>{line}</span>)}
       </h1>
-      <p class="post-desc">{description}</p>
-      <div class="post-tags">
+      <p class="post-desc m-in" style={`--i:${titleLines.length + 1}`}>{description}</p>
+      <div class="post-tags m-in-pop" style={`--i:${titleLines.length + 2}`}>
         {tags.map((t: string) => <TagPill tag={t} />)}
       </div>
     </header>

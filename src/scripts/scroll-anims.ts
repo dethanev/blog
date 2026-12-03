@@ -94,49 +94,6 @@ function initMarquees() {
   });
 }
 
-function initRevealCards() {
-  document.querySelectorAll<HTMLElement>("[data-reveal]:not([hidden])").forEach((el, i) => {
-    if (el.dataset.revealReady === "true") return;
-    el.dataset.revealReady = "true";
-
-    const dir = i % 2 === 0 ? -1 : 1;
-    gsap.from(el, {
-      x: 60 * dir,
-      y: 30,
-      rotate: dir * 1.5,
-      opacity: 0,
-      duration: 0.7,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: el,
-        start: "top 85%",
-        once: true,
-      },
-    });
-  });
-}
-
-function initStaggerGrid() {
-  document.querySelectorAll<HTMLElement>("[data-stagger]").forEach((container) => {
-    const items = container.querySelectorAll<HTMLElement>("[data-stagger-item]");
-    if (items.length === 0) return;
-    gsap.from(items, {
-      y: 40,
-      opacity: 0,
-      rotate: () => (Math.random() - 0.5) * 6,
-      duration: 0.55,
-      ease: "back.out(1.7)",
-      stagger: 0.08,
-      clearProps: "transform,opacity",
-      scrollTrigger: {
-        trigger: container,
-        start: "top 80%",
-        once: true,
-      },
-    });
-  });
-}
-
 function initReadingProgress() {
   const bar = document.querySelector<HTMLElement>("[data-reading-progress]");
   const content = document.querySelector<HTMLElement>(".prose-body");
@@ -202,8 +159,6 @@ export function initScrollAnimations() {
   keepViewportStable(() => {
     initHeroPin();
     initMarquees();
-    initRevealCards();
-    initStaggerGrid();
     initHorizontalScroll();
     initReadingProgress();
     initHeadingUnderlines();

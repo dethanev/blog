@@ -13,7 +13,7 @@ const isActive = (href: string) =>
   href === "/" ? path === "/" : pathWithSlash.startsWith(href);
 ---
 
-<header class="nav-shell">
+<header class="nav-shell" style="view-transition-name:site-nav">
   <nav class="nav brutal-border brutal-shadow-sm">
     <a href="/" class="logo" data-logo aria-label="首頁">
       <span class="logo-mark">D.</span>
