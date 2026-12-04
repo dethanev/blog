@@ -1,0 +1,45 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = "先講結論" } = Astro.props;
+---
+
+<aside class="tldr" aria-label={title}>
+  <p class="tldr-label">{title}</p>
+  <div class="tldr-body"><slot /></div>
+</aside>
+
+<style>
+  .tldr {
+    position: relative;
+    margin: 2rem 0 2.6rem;
+    padding: 1.6rem 1.4rem 1.1rem;
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .tldr-label {
+    position: absolute;
+    top: -0.95rem;
+    left: 1rem;
+    margin: 0 !important;
+    padding: 0.15rem 0.7rem;
+    border: 3px solid var(--ink);
+    background: var(--post-accent, var(--accent-yellow));
+    color: var(--post-on, var(--text-on-yellow));
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    transform: rotate(-2deg);
+  }
+  .tldr-body :global(ul) {
+    margin: 0 !important;
+  }
+  .tldr-body :global(li + li) {
+    margin-top: 0.45rem;
+  }
+  .tldr-body :global(p) {
+    margin-block: 0.5em !important;
+  }
+</style>

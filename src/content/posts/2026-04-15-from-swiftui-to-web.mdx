@@ -6,19 +6,30 @@ tags: ["swiftui", "web"]
 variant: "paper"
 ---
 
-我大概有兩年主要寫 SwiftUI。之前寫過 React，但這次重新回來碰 web，明顯感覺自己的腦袋已經被聲明式 UI 重新接線了。
+import Aside from "~/components/prose/Aside.astro";
 
-## VStack / HStack 換 flex 還算順
+「我這個 span 為什麼會跟下面差 6px？」剛回 web 的時候，這種問題我可以卡 30 分鐘。
 
-排版這塊其實滿好遷移的。`VStack` ≈ `flex-direction: column`，`HStack` ≈ `flex-direction: row`，`Spacer()` ≈ `margin-left: auto` 或 `flex: 1`。`alignment` / `justifyContent` 也差不多。
+我大概有兩年主要寫 SwiftUI。之前寫過 React，但這次重新回來碰 web，明顯感覺腦袋已經被聲明式 UI 重新接線了。有些東西一對一換過去就好，有些東西根本是不同世界。
+
+## 先說好消息：排版還算順
+
+| SwiftUI | Web |
+| --- | --- |
+| `VStack` | `flex-direction: column` |
+| `HStack` | `flex-direction: row` |
+| `Spacer()` | `margin-left: auto` 或 `flex: 1` |
+| `alignment` | `align-items` / `justify-content` |
+
+這部分換過去幾乎沒有痛感。
 
 ## 真正卡住的是「文檔流」
 
-SwiftUI 的 view tree 就是 view tree，你給什麼結構它就排什麼結構。但 HTML 有 inline / block / inline-block / float / position 的混合系統，還有 margin collapse 這種神奇副作用。
+SwiftUI 的 view tree 就是 view tree，你給什麼結構它就排什麼結構。HTML 則是 inline、block、inline-block、float、position 混在一起的系統，還有 margin collapse 這種神奇副作用。
 
-光是「我這個 span 為什麼會跟下面差 6px」這種問題，剛回 web 的時候我可以卡 30 分鐘。
+開頭那個 6px 的問題就是從這裡來的。SwiftUI 不會讓你遇到這種事，所以腦袋裡根本沒有這個抽屜。
 
-## state 跟 binding
+## state 跟 binding：概念一樣，手感不同
 
 SwiftUI：
 
@@ -36,18 +47,20 @@ const [count, setCount] = useState(0);
 <span>{count}</span>
 ```
 
-概念一樣，語法不同。沒什麼好說的。但是 SwiftUI 的 `@Binding` 比較直覺，React 要傳 `value` 跟 `onChange` 兩個 prop 才能模擬，初學者很容易搞混。
+到這裡都沒什麼好說的。差別在 `@Binding`：SwiftUI 傳一個 binding 就好，React 要傳 `value` 跟 `onChange` 兩個 prop 才能模擬，初學者很容易搞混。
 
-## 動畫思維完全不同
+## 動畫：一個是宣告，一個是指揮
 
-SwiftUI 的 `.animation(.spring(), value: state)` 是「告訴系統這個 state 改變時請插值」。
+SwiftUI 的 `.animation(.spring(), value: state)` 是在說：「這個 state 改變時，請幫我插值。」
 
-Web 是「告訴瀏覽器這兩個 CSS 屬性之間請過渡」，或者用 GSAP 直接 imperatively tween。後者比較像我以前在做遊戲時的寫法，反而很習慣。
+Web 是「告訴瀏覽器這兩個 CSS 屬性之間請過渡」，或者用 GSAP 直接 imperatively tween。後者很像我以前做遊戲時的寫法，反而很習慣。
 
-但 SwiftUI 的 matched geometry / transitions 那種東西，web 要做就要靠 [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API) 或自己排 GSAP，麻煩度高一個數量級。
+<Aside label="麻煩度">
+  SwiftUI 的 matched geometry、transition 那種效果，web 要嘛靠 [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API)，要嘛自己用 GSAP 排，麻煩度高一個數量級。
+</Aside>
 
-## 結論
+## 不選邊站
 
-兩邊都好玩。SwiftUI 寫起來爽，但平台限制很多；web 自由但也代表你要自己處理一堆小問題。
+兩邊都好玩。SwiftUI 寫起來爽，但平台限制很多；web 很自由，代價是一堆小問題要自己處理。
 
 最近我兩個都用，不打算選邊站。

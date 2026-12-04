@@ -1,0 +1,61 @@
+---
+interface Props {
+  cite?: string;
+}
+const { cite } = Astro.props;
+---
+
+<figure class="pull-quote">
+  <blockquote><slot /></blockquote>
+  {cite && <figcaption>— {cite}</figcaption>}
+</figure>
+
+<style>
+  .pull-quote {
+    position: relative;
+    margin: 3rem -1.5rem;
+    padding: 1.6rem 1.8rem 1.5rem 4.2rem;
+    border-block: 4px solid var(--ink);
+  }
+  .pull-quote::before {
+    content: "“";
+    position: absolute;
+    left: 0.9rem;
+    top: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 4.4rem;
+    line-height: 1;
+    color: var(--post-accent, var(--accent-pink));
+    -webkit-text-stroke: 2px var(--ink);
+  }
+  .pull-quote blockquote {
+    margin: 0 !important;
+  }
+  .pull-quote blockquote :global(p) {
+    display: block !important;
+    margin: 0 !important;
+    background: none !important;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  .pull-quote figcaption {
+    margin-top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .pull-quote {
+      margin-inline: 0;
+      padding: 1.3rem 0.2rem 1.2rem 3.2rem;
+    }
+    .pull-quote::before {
+      left: 0;
+      font-size: 3.4rem;
+    }
+  }
+</style>

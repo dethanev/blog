@@ -1,0 +1,62 @@
+---
+interface Props {
+  label?: string;
+  tone?: "note" | "update";
+}
+const { label = "碎念", tone = "note" } = Astro.props;
+---
+
+<aside class:list={["side-note", `side-note-${tone}`]}>
+  <span class="side-note-label">{label}</span>
+  <div class="side-note-body"><slot /></div>
+</aside>
+
+<style>
+  .side-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    margin: 1.8rem 0;
+    padding: 0.9rem 1.1rem;
+    border: 2px dashed color-mix(in oklab, var(--ink) 55%, transparent);
+    background: color-mix(in oklab, var(--paper) 70%, transparent);
+    font-size: 0.97rem;
+  }
+  .side-note-update {
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-sm);
+  }
+  .side-note-label {
+    padding: 0.1rem 0.55rem;
+    border: 2px solid var(--ink);
+    background: var(--accent-cyan);
+    color: var(--text-on-cyan);
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
+  .side-note-update .side-note-label {
+    background: var(--accent-lime);
+    color: var(--text-on-lime);
+  }
+  .side-note-body :global(p) {
+    margin: 0 !important;
+  }
+  .side-note-body :global(p + p) {
+    margin-top: 0.6em !important;
+  }
+  @media (max-width: 520px) {
+    .side-note {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+    .side-note-label {
+      justify-self: start;
+    }
+  }
+</style>

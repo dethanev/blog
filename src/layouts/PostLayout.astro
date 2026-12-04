@@ -6,6 +6,7 @@ import Comments from "~/components/Comments.astro";
 import ViewCounter from "~/components/ViewCounter.astro";
 import { formatDate, readingTime, postTransitionName } from "~/lib/utils";
 import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
 import { projects } from "~/data/projects";
 
 interface Props {
@@ -13,17 +14,24 @@ interface Props {
   prev?: { slug: string; title: string };
   next?: { slug: string; title: string };
   rawBody: string;
+  headings?: MarkdownHeading[];
 }
-const { post, prev, next, rawBody } = Astro.props;
-const { title, displayTitle, description, date, tags } = post.data;
+const { post, prev, next, rawBody, headings = [] } = Astro.props;
+const { title, displayTitle, description, date, tags, variant } = post.data;
+// Each post wears its own accent: header card, section numbers, quote marks and callouts.
+const accent = variant === "paper" ? "yellow" : variant;
+const accentVars = `--post-accent:var(--accent-${accent});--post-on:var(--text-on-${accent})`;
 const titleLines = (displayTitle ?? title).split("\n");
 const minutes = readingTime(rawBody);
 const project = projects.find((p) => p.id === post.data.project);
+// A contents box only pays off once a post has three or more sections.
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocItems.filter((h) => h.depth === 2).length >= 3;
 ---
 
 <BaseLayout title={title} description={description} article={{ publishedTime: date, tags }}>
-  <article class="post">
-    <header class="post-header">
+  <article class="post" style={accentVars}>
+    <header class:list={["post-header", variant !== "paper" && "is-tinted"]}>
       <div class="header-meta m-in-slide">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         <span class="sep">/</span>
@@ -39,6 +47,19 @@ const project = projects.find((p) => p.id === post.data.project);
         {tags.map((t: string) => <TagPill tag={t} />)}
       </div>
     </header>
+
+    {showToc && (
+      <nav class="toc brutal-border" aria-labelledby="toc-title">
+        <p id="toc-title" class="toc-title">目錄 <span aria-hidden="true">/ {tocItems.length}</span></p>
+        <ol>
+          {tocItems.map((h) => (
+            <li class={h.depth === 3 ? "is-sub" : undefined}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
     <div class="post-body-wrap">
       <div class="reading-rail" aria-hidden="true">
@@ -98,6 +119,14 @@ const project = projects.find((p) => p.id === post.data.project);
     margin-bottom: 3rem;
     transform: rotate(-0.6deg);
   }
+  .post-header.is-tinted {
+    background: var(--post-accent);
+    color: var(--post-on);
+  }
+  .post-header.is-tinted .header-meta,
+  .post-header.is-tinted .post-desc {
+    opacity: 1;
+  }
   .header-meta {
     display: flex;
     align-items: center;
@@ -129,10 +158,55 @@ const project = projects.find((p) => p.id === post.data.project);
   }
   .post-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
+  .toc {
+    background: var(--paper);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.2rem 1.1rem;
+    margin: -1rem 0 2.6rem;
+  }
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+  }
+  .toc-title span { opacity: 0.5; }
+  .toc ol {
+    counter-reset: toc;
+    display: grid;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .toc li { counter-increment: toc; }
+  .toc li.is-sub { counter-increment: none; padding-left: 2.2rem; font-size: 0.92rem; }
+  .toc a {
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.3rem 0.4rem;
+    color: var(--ink);
+    text-decoration: none;
+    line-height: 1.45;
+  }
+  .toc li:not(.is-sub) a::before {
+    content: counter(toc, decimal-leading-zero);
+    flex: none;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding-top: 0.15em;
+    color: var(--muted);
+  }
+  .toc a:hover { background: var(--accent-yellow); color: var(--text-on-yellow); }
+  .toc a:hover::before { color: inherit; }
+
   .post-body-wrap {
     position: relative;
     display: grid;
-    grid-template-columns: 8px 1fr;
+    grid-template-columns: 8px minmax(0, 1fr);
     gap: 1.6rem;
   }
   .reading-rail {
@@ -142,11 +216,10 @@ const project = projects.find((p) => p.id === post.data.project);
   .rail-fill {
     width: 100%;
     height: 100%;
-    background: var(--accent-pink);
+    background: var(--post-accent);
     transform-origin: top center;
     transform: scaleY(0);
   }
-  :global(.dark) .rail-fill { background: var(--accent-yellow); }
 
   .post-nav {
     display: grid;
@@ -193,7 +266,7 @@ const project = projects.find((p) => p.id === post.data.project);
   }
 
   @media (max-width: 720px) {
-    .post-body-wrap { grid-template-columns: 1fr; }
+    .post-body-wrap { grid-template-columns: minmax(0, 1fr); }
     .reading-rail { display: none; }
     .post-nav { grid-template-columns: 1fr; }
     .nav-card.next { text-align: left; }

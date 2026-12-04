@@ -1,0 +1,63 @@
+---
+interface Props {
+  status: string;
+  cause: string;
+  lesson: string;
+}
+const { status, cause, lesson } = Astro.props;
+---
+
+<dl class="post-mortem">
+  <div class="pm-row pm-status">
+    <dt>狀態</dt>
+    <dd>{status}</dd>
+  </div>
+  <div class="pm-row">
+    <dt>死因</dt>
+    <dd>{cause}</dd>
+  </div>
+  <div class="pm-row pm-lesson">
+    <dt>學到</dt>
+    <dd>{lesson}</dd>
+  </div>
+</dl>
+
+<style>
+  .post-mortem {
+    margin: 1.6rem 0 2rem;
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-sm);
+  }
+  .pm-row {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    border-top: 2px solid var(--ink);
+  }
+  .pm-row:first-child {
+    border-top: 0;
+  }
+  .pm-row dt {
+    display: grid;
+    place-items: center;
+    border-right: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+  }
+  .pm-row dd {
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    line-height: 1.6;
+  }
+  .pm-status dt,
+  .pm-status dd {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .pm-lesson {
+    background: var(--post-accent, var(--accent-yellow));
+    color: var(--post-on, var(--text-on-yellow));
+  }
+</style>

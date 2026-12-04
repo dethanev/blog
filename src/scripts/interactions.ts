@@ -346,6 +346,49 @@ function initBackToTop() {
   });
 }
 
+// Adds a language tag and a copy button to Shiki code blocks in posts.
+function initCodeCopy() {
+  document.querySelectorAll<HTMLPreElement>(".prose-body pre.astro-code").forEach((pre) => {
+    if (pre.parentElement?.classList.contains("code-block")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "code-block";
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+
+    const lang = pre.dataset.language;
+    if (lang && !["text", "plaintext", "txt"].includes(lang)) {
+      const tag = document.createElement("span");
+      tag.className = "code-lang";
+      tag.textContent = lang;
+      wrap.append(tag);
+    }
+
+    if (!navigator.clipboard) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-copy";
+    button.textContent = "複製";
+    button.setAttribute("aria-live", "polite");
+    let reset: number | undefined;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+        button.textContent = "已複製";
+        button.dataset.state = "done";
+      } catch {
+        button.textContent = "複製失敗";
+      }
+      window.clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        button.textContent = "複製";
+        delete button.dataset.state;
+      }, 1800);
+    });
+    wrap.append(button);
+  });
+}
+
 export function initInteractions() {
   initViewCounters();
   initScrollProgress();
@@ -355,4 +398,5 @@ export function initInteractions() {
   initLogoEgg();
   initBackToTop();
   initTagFilter();
+  initCodeCopy();
 }

@@ -62,7 +62,7 @@ export const projects: Project[] = [
     id: "driveworth",
     name: "DriveWorth",
     description: "買車前的養車成本評估工具，用里程節點預算卡把保養、稅金、保險和油耗變成白話的長期成本提醒。",
-    status: "Prototype",
+    status: "In Development",
     color: "violet",
     stack: ["Flutter", "Data Model"],
   },

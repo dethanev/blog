@@ -76,6 +76,13 @@ html.m-ready .prose-body :is(pre, img, figure):not(.is-in) {
 html.m-ready .prose-body :is(pre, img, figure).is-in {
   animation: m-rise 0.5s ease-out both;
 }
+/* Code-block label and copy button ride along with their pre's reveal. */
+html.m-ready .prose-body .code-block:has(> pre:not(.is-in)) > :is(.code-lang, .code-copy) {
+  opacity: 0;
+}
+html.m-ready .prose-body .code-block:has(> pre.is-in) > :is(.code-lang, .code-copy) {
+  animation: m-rise 0.5s ease-out both;
+}
 
 /* Cross-document view transitions (Chromium, Safari 18.2+). */
 @view-transition {

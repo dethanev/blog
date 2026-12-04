@@ -22,10 +22,10 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { post, prev, next } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const rawBody = post.body ?? "";
 ---
 
-<PostLayout post={post} prev={prev} next={next} rawBody={rawBody}>
+<PostLayout post={post} prev={prev} next={next} rawBody={rawBody} headings={headings}>
   <Content />
 </PostLayout>

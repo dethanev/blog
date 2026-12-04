@@ -7,9 +7,18 @@ variant: "yellow"
 project: "blog"
 ---
 
-把一個東西從零做起，最大的收穫往往不是 feature，而是「啊原來這裡這樣裝才不會打架」。簡單記一下 Astro 6 加 Tailwind v4 的幾個小發現。
+import Tldr from "~/components/prose/Tldr.astro";
+import Aside from "~/components/prose/Aside.astro";
 
-## Tailwind v4 的 CSS-first 設定
+把一個東西從零做起，最大的收穫往往不是 feature，而是那句「啊，原來這裡要這樣裝才不會打架」。這篇記下 Astro 6 加 Tailwind v4 搭這個 blog 時的三個小發現。
+
+<Tldr title="三行版本">
+- Tailwind v4 沒有 config 檔了，token 直接寫在 CSS 的 `@theme`。
+- Content Layer 把「資料從哪來」抽成 loader，之後換來源不用動 schema。
+- 換頁之後 GSAP 不會自己 refresh，要記得重跑 init。
+</Tldr>
+
+## Tailwind v4：設定搬進 CSS
 
 v4 沒有 `tailwind.config.js` 了，所有 token 用 `@theme` 直接在 CSS 裡定義：
 
@@ -23,11 +32,11 @@ v4 沒有 `tailwind.config.js` 了，所有 token 用 `@theme` 直接在 CSS 裡
 }
 ```
 
-`@theme` 裡定義的 CSS variable 會自動產出對應的 utility class，例如 `--color-pink` 就會有 `bg-pink`、`text-pink`、`border-pink`。
+`@theme` 裡定義的 CSS variable 會自動產生對應的 utility class，例如寫了 `--color-pink`，就有 `bg-pink`、`text-pink`、`border-pink` 可以用。
 
-## Content Layer + glob loader
+## Content Layer：資料來源變成一等公民
 
-Astro 5+ 把 content collection 升級成 content layer。我覺得最大的好處是它把「資料來源」抽出來當一等公民：
+Astro 5 之後，content collection 升級成 content layer。我覺得最大的好處是把「資料來源」抽出來：
 
 ```ts
 import { defineCollection, z } from "astro:content";
@@ -39,22 +48,24 @@ const posts = defineCollection({
 });
 ```
 
-之後如果要從 Notion / 自家 API 拉文章，loader 換掉就好，schema 跟 render 完全不用動。
+之後要從 Notion 或自家 API 拉文章，換掉 loader 就好，schema 跟 render 完全不用動。
 
-## View Transitions + GSAP
+## View Transitions + GSAP：換頁之後要重來一次
 
-跨頁切換用 `<ClientRouter />`，預設 fade 還算過得去。但是 GSAP ScrollTrigger 在頁面切換之後不會自己 refresh，所以我在 layout 裡監聽 `astro:after-swap`，重新跑一次 init。
+跨頁切換用 `<ClientRouter />`，預設的 fade 還算過得去。但 GSAP ScrollTrigger 換頁之後不會自己 refresh，所以我在 layout 裡監聽 `astro:after-swap`，重跑一次 init：
 
 ```ts
 document.addEventListener("astro:after-swap", boot);
 ```
 
-`boot()` 內部會重設 Lenis、重註冊 ScrollTrigger，這樣切到單篇文章再切回首頁，動畫不會壞掉。
+`boot()` 會重設 Lenis、重新註冊 ScrollTrigger，這樣從文章切回首頁，動畫才不會壞掉。
 
-## 結論
+<Aside label="更新" tone="update">
+  這個站現在已經升到 Astro 7，也拿掉了 `<ClientRouter />`，改用 CSS 的 `@view-transition { navigation: auto; }` 做跨頁轉場。每次換頁都是完整載入，上面這段 `after-swap` 的處理就不需要了。
+</Aside>
 
-Tailwind v4 + Astro 6 + GSAP 整體體驗滿好的，但要記得：
+## 三件一定要記得的事
 
-- `prefers-reduced-motion` **一定**要尊重
-- 行動裝置 Lenis 直接關掉，省事又不會跟原生捲動打架
-- ScrollTrigger 要在 `after-swap` 重新 refresh
+- `prefers-reduced-motion` **一定**要尊重。
+- 行動裝置直接關掉 Lenis，省事，也不會跟原生捲動打架。
+- 用 `<ClientRouter />` 的話，ScrollTrigger 要在 `after-swap` 重新 refresh。

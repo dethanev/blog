@@ -6,21 +6,25 @@ tags: ["gsap", "animation"]
 variant: "violet"
 ---
 
-GSAP 從 2025 開始所有 plugin 免費了，包含以前要付錢的 ScrollTrigger、SplitText、MorphSVG。對個人站來說真的滿香的。
+import Aside from "~/components/prose/Aside.astro";
 
-## pin + scrub 不要過頭
+GSAP 從 2025 年開始所有 plugin 都免費了，包含以前要付錢的 ScrollTrigger、SplitText、MorphSVG。對個人站來說真的滿香的。
 
-`pin: true` 是一個很容易上癮的功能。你會想：「啊這段 hero 卡在那邊讓字慢慢變色多酷」。然後你做了三個 section 都用 pin，整個頁面就變得很黏，使用者捲不出去。
+但免費的東西最容易用過頭。下面是我自己踩過之後留下的四條規則。
 
-我自己的原則：
+## 1. pin + scrub 不要過頭
 
-- **整頁最多 1 個 pin section**
-- pin 的距離不要超過 `+=80%`
-- 有意義的轉場才 pin（例如 hero 標題從 stroke → fill），純粹「卡一下」就算了
+`pin: true` 很容易上癮。你會想：「這段 hero 卡在那邊讓字慢慢變色，多酷。」然後你三個 section 都用了 pin，整個頁面變得很黏，使用者捲不出去。
 
-## velocity 連動
+我的原則：
 
-ScrollTrigger 的 `getVelocity()` 可以拿到當下的捲動速度，做 marquee 反向加速很有趣：
+- **整頁最多 1 個 pin section。**
+- pin 的距離不要超過 `+=80%`。
+- 有意義的轉場才 pin，例如 hero 標題從 stroke 變成 fill。純粹「卡一下」就算了。
+
+## 2. 用 velocity 讓 marquee 有手感
+
+ScrollTrigger 的 `getVelocity()` 可以拿到當下的捲動速度，拿來做 marquee 反向加速很有趣：
 
 ```ts
 ScrollTrigger.create({
@@ -31,19 +35,23 @@ ScrollTrigger.create({
 });
 ```
 
-每一 frame 把 `scrollVel` 拿來修改 marquee 的目標速度，捲快了文字會反向被「拖」一下。互動感比單純等速跑馬燈強很多。
+每一 frame 把 `scrollVel` 拿去修改 marquee 的目標速度，捲得快，文字就會反向被「拖」一下。互動感比等速跑馬燈強很多。
 
-## refresh 時機
+## 3. 內容變了，記得 refresh
 
-ScrollTrigger 內部會快取每個 trigger 的位置。如果你在頁面 mount 之後動態插入內容、或頁面剛切換完成，要手動 `ScrollTrigger.refresh()`，不然新內容的觸發點會錯亂。
+ScrollTrigger 會快取每個 trigger 的位置。頁面 mount 之後動態插入內容，或頁面剛切換完，就要手動 `ScrollTrigger.refresh()`，不然新內容的觸發點會錯亂。
 
-我把所有 init 包成一個 `boot()`，在 `DOMContentLoaded` 跟 `astro:after-swap` 都呼叫一次。
+我當時把所有 init 包成一個 `boot()`，在 `DOMContentLoaded` 跟 `astro:after-swap` 都呼叫一次。
 
-## reduce motion 是底線
+<Aside label="更新" tone="update">
+  這個站後來拿掉了 Astro 的 `<ClientRouter />`，改用 CSS `@view-transition { navigation: auto; }` 做跨頁轉場。每次換頁都是完整載入，init 自然會重跑，不用再掛 `astro:after-swap`。
+</Aside>
+
+## 4. reduce motion 是底線
 
 ```ts
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (reduce) return;
 ```
 
-如果使用者系統設定要求減少動畫，**整套 ScrollTrigger 都不要跑**。CSS 那邊另外用 media query 把 transition 砍短就好。不要用 reduce motion 還硬要播 hero pin。
+使用者在系統設定要求減少動畫，**整套 ScrollTrigger 就都不要跑**。CSS 那邊另外用 media query 把 transition 砍短。開了 reduce motion 還硬播 hero pin，是最不應該的事。

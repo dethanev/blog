@@ -237,27 +237,48 @@ body::before {
   font-size: 1.0625rem;
   line-height: 1.78;
   color: var(--ink);
+  /* Progressive: adds the CJK/Latin gap and trims doubled punctuation where supported. */
+  text-autospace: normal;
+  text-spacing-trim: normal;
+  overflow-wrap: break-word;
+}
+.prose-body :is(pre, code) {
+  text-autospace: no-autospace;
+}
+/* Clears the sticky nav when jumping from the table of contents. */
+.prose-body :is(h2, h3) {
+  scroll-margin-top: 7rem;
 }
 .prose-body p {
   margin-block: 1.1em;
 }
+.prose-body {
+  counter-reset: section;
+}
 .prose-body h2 {
+  counter-increment: section;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.75rem;
-  margin-top: 2.4em;
+  line-height: 1.3;
+  margin-top: 2.6em;
   margin-bottom: 0.6em;
   position: relative;
 }
+/* Section number, matching the table of contents. */
 .prose-body h2::before {
-  content: "";
-  position: absolute;
-  left: -1.2em;
-  top: 0.55em;
-  width: 0.8em;
-  height: 0.45em;
-  background: var(--accent-yellow);
+  content: counter(section, decimal-leading-zero);
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.45rem;
+  padding: 0.05rem 0.5rem;
   border: 2px solid var(--ink);
+  background: var(--post-accent, var(--accent-yellow));
+  color: var(--post-on, var(--text-on-yellow));
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   transform: rotate(-3deg);
 }
 .prose-body h3 {
@@ -347,6 +368,80 @@ body::before {
   position: absolute;
   left: -1.2em;
   font-weight: 900;
+}
+.prose-body .code-block {
+  position: relative;
+  margin-block: 1.6em;
+}
+.prose-body .code-block pre {
+  margin-block: 0;
+  padding-top: 2.4em;
+}
+.prose-body .code-lang {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0.25rem 0.6rem;
+  background: var(--accent-yellow);
+  color: var(--text-on-yellow);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.prose-body .code-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 4.2rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.prose-body .code-copy:hover {
+  background: var(--accent-yellow);
+  color: var(--text-on-yellow);
+}
+.prose-body .code-copy:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.prose-body .code-copy[data-state="done"] {
+  background: var(--accent-lime);
+  color: var(--text-on-lime);
+}
+.prose-body table {
+  width: 100%;
+  margin-block: 1.8em;
+  border-collapse: collapse;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.95rem;
+}
+.prose-body th,
+.prose-body td {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+.prose-body th {
+  background: var(--post-accent, var(--accent-yellow));
+  color: var(--post-on, var(--text-on-yellow));
+  font-family: var(--font-display);
+  font-weight: 800;
 }
 .prose-body hr {
   border: none;
