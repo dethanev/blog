@@ -52,6 +52,7 @@ import Sticker from "~/components/Sticker.astro";
     background: var(--paper);
     padding: 0 0.15em;
     box-shadow: calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
+    transition: box-shadow 0.2s linear;
     transform: rotate(-3deg);
   }
   .digit:nth-child(2) { transform: rotate(2deg); background: var(--accent-pink); color: var(--text-on-pink); border-color: var(--ink); }

@@ -21,6 +21,7 @@ type PushGroup = {
 };
 
 const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+=?!<>/";
+const LIGHT_INTERVAL = 160;
 const PUSH_SELECTOR = "[data-push], [data-hero-title]";
 // CJK characters stand alone so titles can still wrap between them; Latin
 // runs stay in one nowrap word so they never break mid-word.
@@ -214,8 +215,7 @@ function initPointerLayer() {
   let pointerInside = false;
   let lastMove = 0;
   let raf = 0;
-  let lightX = 1;
-  let lightY = 1;
+  let lightAt = 0;
 
   const markDirty = () => groups.forEach((g) => (g.dirty = true));
   window.addEventListener("resize", markDirty, { passive: true });
@@ -308,16 +308,19 @@ function initPointerLayer() {
     }
 
     // Light source: shadows lean away from the pointer. Root vars restyle the
-    // whole page, so only write when the rounded value changes.
+    // whole page, so write them a few times a second and let the box-shadow
+    // transitions glide between steps.
     const w = window.innerWidth;
     const h = window.innerHeight;
     const tlx = pointerInside ? 1 + (0.5 - px / w) * 1.3 : 1;
     const tly = pointerInside ? 1 + (0.5 - py / h) * 1.3 : 1;
-    lightX += (tlx - lightX) * 0.12;
-    lightY += (tly - lightY) * 0.12;
-    if (Math.abs(tlx - lightX) + Math.abs(tly - lightY) > 0.004) moving = true;
-    setVar(root, "--sx", lightX.toFixed(2));
-    setVar(root, "--sy", lightY.toFixed(2));
+    if (now - lightAt >= LIGHT_INTERVAL) {
+      lightAt = now;
+      setVar(root, "--sx", tlx.toFixed(1));
+      setVar(root, "--sy", tly.toFixed(1));
+    } else if (varCache.get(root)?.get("--sx") !== tlx.toFixed(1) || varCache.get(root)?.get("--sy") !== tly.toFixed(1)) {
+      moving = true;
+    }
 
     // Magnets.
     magnets.forEach((m, el) => {
@@ -379,7 +382,9 @@ function initPointerLayer() {
           const dy = home.y - ly;
           const d = Math.hypot(dx, dy) || 1;
           if (d < g.radius) {
-            const f = (1 - d / g.radius) ** 2 * g.force;
+            // Ease off at the very centre, where the push direction flips and
+            // would otherwise make the letter under the pointer jump.
+            const f = (1 - d / g.radius) ** 2 * g.force * Math.min(1, d / (g.radius * 0.15));
             tx = (dx / d) * f;
             ty = (dy / d) * f;
             tr = (dx / d) * f * 0.3;

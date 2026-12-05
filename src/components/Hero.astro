@@ -164,13 +164,20 @@ const line2b = chars(".");
     margin: 0 auto 1.5rem;
     transition: -webkit-text-stroke 0.3s ease, color 0.3s ease;
   }
+  /* Unbounded's variable outlines overlap inside each glyph. Painting a
+     background-coloured fill over a double-width stroke leaves a clean edge. */
+  .hero-title:not(:global(.heading-fill)) {
+    -webkit-text-stroke-width: 4px;
+    paint-order: stroke fill;
+    color: var(--bg);
+  }
   .hero-title .line {
     display: block;
   }
   /* Glyphs drop in one by one; transform stays free for pointer physics. */
   .ch {
     display: inline-block;
-    animation: m-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    animation: m-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
     animation-delay: calc(var(--c) * 45ms + 120ms);
     will-change: transform;
   }
@@ -188,7 +195,8 @@ const line2b = chars(".");
     box-shadow:
       0 0 0 4px var(--ink),
       calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
-    animation: m-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.3s both;
+    animation: m-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.3s backwards;
+    transition: box-shadow 0.2s linear;
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-title em { animation: none; }

@@ -88,9 +88,17 @@ function initMarquees() {
         position = ((position % w) + w) % w;
       }
       inner!.style.transform = `translate3d(${-position}px, 0, 0)`;
-      requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+
+    // Only animate while the strip is on screen.
+    let frame = 0;
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (!entry.isIntersecting) return;
+      lastT = performance.now();
+      frame = requestAnimationFrame(tick);
+    }).observe(track);
   });
 }
 
@@ -154,13 +162,15 @@ function initHorizontalScroll() {
 
 // Grids tagged [data-velocity] lean with scroll speed, then spring back.
 function initScrollVelocity() {
-  if (!document.querySelector("[data-velocity]")) return;
-  const root = document.documentElement;
+  // Written on the grids themselves: a root variable restyles the whole page
+  // on every scroll frame.
+  const grids = Array.from(document.querySelectorAll<HTMLElement>("[data-velocity]"));
+  if (grids.length === 0) return;
   const proxy = { vel: 0 };
   const setVel = gsap.quickTo(proxy, "vel", {
     duration: 0.5,
     ease: "power3.out",
-    onUpdate: () => root.style.setProperty("--vel", proxy.vel.toFixed(3)),
+    onUpdate: () => grids.forEach((el) => el.style.setProperty("--vel", proxy.vel.toFixed(2))),
   });
   const settle = gsap.delayedCall(0.1, () => setVel(0)).pause();
   ScrollTrigger.create({
