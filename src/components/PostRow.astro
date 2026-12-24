@@ -4,12 +4,9 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
   post: CollectionEntry<"posts">;
-  category?: string;
-  headingLevel?: "h2" | "h3";
 }
-const { post, category, headingLevel = "h3" } = Astro.props;
-const { title, description, date, tags, variant } = post.data;
-const Heading = headingLevel;
+const { post } = Astro.props;
+const { title, description, date, variant } = post.data;
 // Same mapping as PostLayout, so a row floods with the colour its post opens in.
 const accent = variant === "paper" ? "yellow" : variant;
 ---
@@ -17,13 +14,11 @@ const accent = variant === "paper" ? "yellow" : variant;
 <article
   class="post-row"
   style={`--row:var(--accent-${accent});--on-row:var(--text-on-${accent})`}
-  data-post-tags={tags.join(",")}
-  data-post-category={category}
 >
   <a href={`/blog/${post.id}/`}>
     <time datetime={date.toISOString()}>{formatDate(date)}</time>
     <div class="copy">
-      <Heading class="title" data-vt-name={postTransitionName(post.id)}>{title}</Heading>
+      <h3 class="title" data-vt-name={postTransitionName(post.id)}>{title}</h3>
       <p>{description}</p>
     </div>
   </a>

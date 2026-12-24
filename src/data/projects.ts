@@ -5,6 +5,11 @@ import driveworthImage from "~/assets/projects/driveworth.png";
 import hawkguardImage from "~/assets/projects/hawkguard.png";
 import linkpetImage from "~/assets/projects/linkpet-1.png";
 import tap2goImage from "~/assets/projects/tap2go.png";
+import blogScreen from "~/assets/projects/screens/blog.webp";
+import driveworthScreen from "~/assets/projects/screens/driveworth.webp";
+import hawkguardScreen from "~/assets/projects/screens/hawkguard.webp";
+import linkpetScreen from "~/assets/projects/screens/linkpet.webp";
+import tap2goScreen from "~/assets/projects/screens/tap2go.webp";
 
 export interface Project {
   /** Referenced by a post's `project` frontmatter field. */
@@ -16,6 +21,8 @@ export interface Project {
   stack: string[];
   /** Live site of the project, opened in a new tab. */
   siteUrl?: string;
+  /** Bare 19.5:9 screen, status bar included, shown on the phone of the projects page. */
+  screen: { src: ImageMetadata; alt: string };
   /** Portrait crop of the app; `side` is the part of the screenshot to keep. */
   image?: {
     src: ImageMetadata;
@@ -28,20 +35,13 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: "blog",
-    name: "this blog",
-    description: "你正在看的這個網站。用 Astro 靜態產生，Neubrutalism 風格加上少量 GSAP 動效，放開發筆記、專案紀錄和近況。",
-    status: "Live",
-    color: "lime",
-    stack: ["Astro", "Tailwind v4", "GSAP"],
-  },
-  {
     id: "linkpet",
     name: "LinkPet",
     description: "AR 與 AI 陪伴 App 概念，讓虛擬角色在 2D / AR 模式出現在生活空間裡，支援語音互動、觸碰與餵食反應。雙人合作的比賽型專案練習。",
     status: "Prototype",
     color: "pink",
     stack: ["SwiftUI", "ARKit", "RealityKit"],
+    screen: { src: linkpetScreen, alt: "LinkPet 首頁：選擇角色與 2D 陪伴、AR 空間模式" },
     image: { src: linkpetImage, alt: "LinkPet 首頁：選擇角色與 2D 陪伴、AR 空間模式", side: "top" },
   },
   {
@@ -51,6 +51,7 @@ export const projects: Project[] = [
     status: "In Development",
     color: "violet",
     stack: ["Flutter", "Data Model"],
+    screen: { src: driveworthScreen, alt: "DriveWorth 的 TCO 總擁有成本分析畫面" },
     image: { src: driveworthImage, alt: "DriveWorth 的 TCO 總擁有成本分析畫面", side: "right", zoom: { scale: 1.17, origin: "35% 51%" } },
   },
   {
@@ -60,6 +61,7 @@ export const projects: Project[] = [
     status: "Prototype",
     color: "paper",
     stack: ["Flutter"],
+    screen: { src: hawkguardScreen, alt: "HawkGuard 首頁：電話、網址、文字、圖片四種快速分析" },
     image: { src: hawkguardImage, alt: "HawkGuard 首頁：電話、網址、文字、圖片四種快速分析", side: "right", zoom: { scale: 1.226, origin: "28% 50%" } },
   },
   {
@@ -69,7 +71,17 @@ export const projects: Project[] = [
     status: "Practice",
     color: "yellow",
     stack: ["Flutter", "Dart"],
+    screen: { src: tap2goScreen, alt: "Tap2Go 首頁：紫色 App Bar 與底部導覽列" },
     image: { src: tap2goImage, alt: "Tap2Go 首頁：紫色 App Bar 與底部導覽列", side: "left", zoom: { scale: 1.246, origin: "81% 40%" } },
+  },
+  {
+    id: "blog",
+    name: "this blog",
+    description: "你正在看的這個網站。用 Astro 靜態產生，Neubrutalism 風格加上少量 GSAP 動效，放開發筆記、專案紀錄和近況。",
+    status: "Live",
+    color: "lime",
+    stack: ["Astro", "Tailwind v4", "GSAP"],
+    screen: { src: blogScreen, alt: "這個網站的首頁：立體的 DETHANEV 方塊字" },
   },
 ];
 

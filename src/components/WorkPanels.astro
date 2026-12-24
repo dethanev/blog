@@ -4,10 +4,8 @@ import { getProjectPostHrefs, type Project } from "~/data/projects";
 
 interface Props {
   items: Project[];
-  headingLevel?: "h2" | "h3";
 }
-const { items, headingLevel = "h3" } = Astro.props;
-const Heading = headingLevel;
+const { items } = Astro.props;
 const postHrefs = await getProjectPostHrefs();
 const palette = (color: Project["color"]) =>
   color === "paper"
@@ -20,7 +18,7 @@ const palette = (color: Project["color"]) =>
     <article class="panel" style={palette(project.color)}>
       <div class:list={["panel-inner", { "has-shot": project.image }]}>
         <div class="copy">
-          <Heading class="name">{project.name}</Heading>
+          <h3 class="name">{project.name}</h3>
           <p class="desc">{project.description}</p>
           <p class="stack">{project.stack.join("、")}</p>
           <div class="links">

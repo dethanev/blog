@@ -1,0 +1,328 @@
+---
+import { formatDate, readingTime } from "~/lib/utils";
+import type { CollectionEntry } from "astro:content";
+
+// Posts as solid books. Wide screens get a shelf of vertical spines, small ones
+// a pile of the same books lying flat; one book at a time turns to show its
+// cover. Positions come from ~/scripts/shelf.ts; without JS they are plain cards.
+interface Props {
+  posts: { post: CollectionEntry<"posts">; category: string }[];
+}
+// Every spine follows one template, like volumes of a series: same thickness,
+// one line of type in one size, the year on a label at the same height.
+const THICKNESS = 78;
+const books = Astro.props.posts.map(({ post, category }) => {
+  const { title, variant } = post.data;
+  // The spine prints the part before the first "：" or "，"; the cover has it all.
+  const head = title.split(/[：，]/)[0];
+  return {
+    post,
+    category,
+    spine: head.length > 3 ? head : title,
+    minutes: readingTime(post.body ?? ""),
+    accent: variant === "paper" ? "cyan" : variant,
+  };
+});
+---
+
+<div class="shelf" data-shelf>
+  <div class="row">
+    {books.map(({ post, category, spine, minutes, accent }, i) => (
+      <article
+        class="book"
+        style={`display:block!important;--i:${i};--from-end:${books.length - 1 - i};--row:var(--accent-${accent});--on-row:var(--text-on-${accent})`}
+        data-book={THICKNESS}
+        data-post-tags={post.data.tags.join(",")}
+        data-post-category={category}
+      >
+        <a href={`/blog/${post.id}/`}>
+          <div class="spine" aria-hidden="true" data-mascot-avoid>
+            <span class="spine-title">{spine}</span>
+            <span class="spine-year">{post.data.date.getFullYear()}</span>
+          </div>
+          <div class="cover">
+            <h2>{post.data.title}</h2>
+            <p class="desc">{post.data.description}</p>
+            <p class="meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span>讀 {minutes} 分鐘</span>
+            </p>
+          </div>
+          <div class="back" aria-hidden="true"></div>
+          <div class="pages" aria-hidden="true"></div>
+        </a>
+      </article>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initShelf } from "~/scripts/shelf";
+  initShelf();
+</script>
+
+<style>
+  .shelf {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 0 1.5rem 7rem;
+  }
+
+  .book { margin-top: -4px; }
+  a {
+    display: block;
+    color: var(--on-row);
+    text-decoration: none;
+  }
+  .spine,
+  .back,
+  .pages { display: none; }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 8rem;
+    padding: 1.1rem 1.1rem 1.1rem 1.6rem;
+    border: 4px solid var(--color-ink);
+    background: var(--row);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.2rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .desc {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin-top: 0.6rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* data-theme is set by the head script, so everything below needs JS. */
+  :global(html[data-theme]) .shelf {
+    visibility: hidden;
+    perspective-origin: 50% 40%;
+  }
+  :global(html[data-theme]) .shelf.is-live { visibility: visible; }
+  :global(html[data-theme]) .row {
+    position: relative;
+    transform-style: preserve-3d;
+    /* An open cover leans behind the plane of the row, which would take its clicks. */
+    pointer-events: none;
+  }
+  :global(html[data-theme]) .book {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    pointer-events: auto;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.25, 1, 0.35, 1), visibility 0s;
+    animation: book-land 0.7s cubic-bezier(0.3, 0.9, 0.35, 1.12) backwards;
+  }
+  /* Filtered out: the book flies off and the others close the gap. Its inline
+     display is what beats Tailwind's layered [hidden] { display: none !important }. */
+  :global(html[data-theme]) .book[hidden] {
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.9, 0.4), visibility 0s 0.45s;
+  }
+  :global(html[data-theme]) a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  :global(html[data-theme]) a:focus-visible { outline: none; }
+  :global(html[data-theme]) a:focus-visible :is(.cover, .spine) {
+    outline: 4px solid var(--focus-ring);
+    outline-offset: -12px;
+  }
+  :global(html[data-theme]) :is(.spine, .cover, .back, .pages) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    border: 4px solid var(--color-ink);
+    background: var(--row);
+    backface-visibility: hidden;
+  }
+  :global(html[data-theme]) .spine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-weight: 800;
+  }
+  .spine-title { overflow: hidden; }
+  .spine-year {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Seen from the side a spine is plain colour, and so is a closed cover. */
+  .spine > * { transition: opacity 0.2s ease; }
+  .is-open .spine > * { opacity: 0; }
+  :global(html[data-theme]) .cover { justify-content: flex-start; min-height: 0; }
+  :global(html[data-theme]) .meta { margin-top: auto; }
+  :global(html[data-theme]) .cover > * { opacity: 0; transition: opacity 0.2s ease; }
+  :global(html[data-theme]) .is-open .cover > * { opacity: 1; }
+  :global(html[data-theme]) .back { display: block; }
+
+  /* The pile: covers face up, an open book tips forward to show its cover. */
+  @media (max-width: 899.98px), (max-height: 35.98rem) {
+    :global(html[data-theme]) .shelf {
+      --cover: 16.5rem;
+      perspective: 1300px;
+    }
+    :global(html[data-theme]) .row { height: calc(var(--length) * 1px); }
+    :global(html[data-theme]) .book {
+      width: calc(100% - 1rem);
+      height: calc(var(--w) * 1px);
+      transform: translate3d(0.5rem, calc(var(--at) * 1px), 0);
+      transform-origin: 50% 0;
+      animation-delay: calc(var(--from-end) * 45ms + 80ms);
+    }
+    :global(html[data-theme]) .book.is-open {
+      transform: translate3d(0.5rem, calc(var(--at) * 1px), 0) rotateX(var(--open-turn));
+    }
+    :global(html[data-theme]) .book[hidden] {
+      transform: translate3d(-110vw, calc(var(--at) * 1px), 0);
+    }
+    .spine-title {
+      padding: 0 0.9rem;
+      font-size: 1rem;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+    .spine-year {
+      width: 3.6rem;
+      height: 100%;
+      border-left: 4px solid var(--color-ink);
+    }
+    :global(html[data-theme]) .cover {
+      top: auto;
+      bottom: 100%;
+      width: 100%;
+      height: var(--cover);
+      padding: 1.4rem 1.3rem 1.1rem;
+      transform: rotateX(90deg);
+      transform-origin: 50% 100%;
+    }
+    h2 { font-size: clamp(1.3rem, 5.6vw, 1.9rem); }
+    .desc {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+    :global(html[data-theme]) .back {
+      top: 100%;
+      width: 100%;
+      height: var(--cover);
+      transform: rotateX(-90deg);
+      transform-origin: 50% 0;
+    }
+  }
+
+  /* The shelf: books stand up, an open book turns its cover to the front. */
+  @media (min-width: 900px) and (min-height: 36rem) {
+    :global(html[data-theme]) .shelf {
+      --book-h: clamp(21rem, 100svh - var(--nav-space) - 15rem, 38rem);
+      --cover: calc(var(--book-h) * 0.68);
+      padding-bottom: 6rem;
+      perspective: 1900px;
+    }
+    :global(html[data-theme]) .row {
+      height: calc(var(--lines, 1) * (var(--book-h) + 3.4rem));
+      /* One board under every line of books. */
+      background: repeating-linear-gradient(
+        transparent 0 var(--book-h),
+        var(--ink) var(--book-h) calc(var(--book-h) + 14px),
+        transparent calc(var(--book-h) + 14px) calc(var(--book-h) + 3.4rem)
+      );
+    }
+    :global(html[data-theme]) .book {
+      --down: calc(var(--line) * (var(--book-h) + 3.4rem));
+      width: calc(var(--w) * 1px);
+      height: var(--book-h);
+      transform: translate3d(calc(var(--at) * 1px), var(--down), 0);
+      transform-origin: 0 50%;
+      animation-delay: calc(var(--i) * 45ms + 80ms);
+    }
+    :global(html[data-theme]) .book.is-open {
+      transform: translate3d(calc(var(--at) * 1px), var(--down), 0) rotateY(var(--open-turn));
+    }
+    :global(html[data-theme]) .book[hidden] {
+      transform: translate3d(calc(var(--at) * 1px), -130vh, 0);
+    }
+    :global(html[data-theme]) .spine { flex-direction: column; }
+    /* Sized so that 18 full-width characters fit on every spine. */
+    .spine-title {
+      padding-top: 1.4rem;
+      writing-mode: vertical-rl;
+      font-size: calc((var(--book-h) - 5.6rem) / 18);
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .spine-year {
+      width: 100%;
+      height: 3rem;
+      border-top: 4px solid var(--color-ink);
+    }
+    :global(html[data-theme]) .cover {
+      left: 100%;
+      width: var(--cover);
+      height: 100%;
+      padding: 2rem 1.7rem 1.6rem;
+      transform: rotateY(90deg);
+      transform-origin: 0 50%;
+    }
+    h2 { font-size: clamp(1.4rem, calc(var(--cover) * 0.096), 2.5rem); }
+    .desc { margin-top: 1.1rem; font-size: clamp(1rem, calc(var(--cover) * 0.052), 1.3rem); line-height: 1.7; }
+    :global(html[data-theme]) .back {
+      width: var(--cover);
+      height: 100%;
+      transform: rotateY(-90deg) translateX(-100%);
+      transform-origin: 0 50%;
+    }
+    :global(html[data-theme]) .pages {
+      display: block;
+      width: 100%;
+      height: var(--cover);
+      background: var(--color-bg);
+      transform: rotateX(90deg) translateY(-100%);
+      transform-origin: 0 0;
+    }
+  }
+  @keyframes book-land {
+    from { translate: 0 -120vh; }
+    to { translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-theme]) .book,
+    :global(html[data-theme]) .book[hidden] { transition: none; animation: none; }
+  }
+</style>

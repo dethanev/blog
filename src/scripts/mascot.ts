@@ -134,7 +134,7 @@ export function initMascot() {
   // Step aside whenever reading text sits under the robot (phones, narrow
   // windows). Offsets ignore its own slide transform, so this measures where
   // it would be, not where it currently is.
-  const TEXT = "p, li, dd, dt, blockquote, pre, td, h2, h3";
+  const TEXT = "p, li, dd, dt, blockquote, pre, td, h2, h3, [data-mascot-avoid]";
   let awayTicking = false;
   const updateAway = () => {
     if (awayTicking) return;
@@ -153,6 +153,12 @@ export function initMascot() {
   };
   window.addEventListener("scroll", updateAway, { passive: true });
   window.addEventListener("resize", updateAway, { passive: true });
+  // Books on the blog page move without any scrolling.
+  for (const type of ["transitionend", "animationend"]) {
+    document.addEventListener(type, (e) => {
+      if (e.target instanceof Element && e.target.matches("[data-book]")) updateAway();
+    });
+  }
   updateAway();
 
   const prose = document.querySelector<HTMLElement>(".prose-body");

@@ -1,37 +1,28 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import WorkPanels from "~/components/WorkPanels.astro";
+import PhoneStage from "~/components/PhoneStage.astro";
 import { projects } from "~/data/projects";
 ---
 
 <BaseLayout title="作品" description="Dethanev 的作品集：App 原型、專案練習與這個網站，附上每個專案的開發故事。" showBackToTop={false}>
-  <header class="head">
-    <h1 class="big-title" data-push><span class="m-in">做過的東西</span></h1>
-    <a href="https://github.com/dethanev" target="_blank" rel="noopener">GitHub @dethanev</a>
-  </header>
-  <WorkPanels items={projects} headingLevel="h2" />
+  <PhoneStage items={projects}>
+    <h1 class="big-title" data-push><span class="m-in">做過的<br />東西</span></h1>
+    <a class="github" href="https://github.com/dethanev" target="_blank" rel="noopener">GitHub @dethanev</a>
+  </PhoneStage>
 </BaseLayout>
 
 <style>
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    max-width: 1200px;
-    margin-inline: auto;
-    padding: clamp(3rem, 9vh, 6rem) 1.5rem clamp(2.5rem, 7vh, 4.5rem);
-  }
   .big-title {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(2.8rem, 9vw, 7rem);
+    font-size: clamp(3.4rem, min(11vw, 22svh), 10rem);
     line-height: 1.05;
     letter-spacing: -0.04em;
   }
   .big-title span { display: block; }
-  .head a {
+  .github {
+    display: inline-block;
+    margin-top: 2rem;
     color: var(--ink);
     font-family: var(--font-display);
     font-weight: 800;
@@ -39,5 +30,8 @@ import { projects } from "~/data/projects";
     text-decoration-color: var(--accent-pink);
     text-underline-offset: 6px;
   }
-  .head a:hover { text-decoration-color: currentColor; }
+  .github:hover { text-decoration-color: currentColor; }
+  @media (max-width: 720px) {
+    .github { margin-top: 1rem; }
+  }
 </style>

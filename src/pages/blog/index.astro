@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import PostRow from "~/components/PostRow.astro";
+import BookShelf from "~/components/BookShelf.astro";
 import { getCollection } from "astro:content";
 import { sortPostsNewestFirst } from "~/lib/utils";
 
@@ -27,7 +27,7 @@ const categoryCounts = Object.fromEntries(
 );
 ---
 
-<BaseLayout title="文章" description="Dethanev 開發室的文章列表，整理 Dethanev 的 App、Web、後端服務、自架系統、作品集與 side project 開發筆記。">
+<BaseLayout title="文章" description="Dethanev 開發室的文章列表，整理 Dethanev 的 App、Web、後端服務、自架系統、作品集與 side project 開發筆記。" showBackToTop={false}>
   <header class="head">
     <h1 class="big-title" data-push><span class="m-in">文章</span></h1>
     <div class="filters" role="group" aria-label="文章分類">
@@ -43,32 +43,25 @@ const categoryCounts = Object.fromEntries(
     <p class="sr-only" aria-live="polite">顯示 <span data-filter-count>{posts.length}</span> 篇文章</p>
   </header>
 
-  <div class="list">
-    {posts.map((post) => (
-      <PostRow post={post} category={getPostCategory(post.data.tags)} headingLevel="h2" />
-    ))}
-  </div>
+  <BookShelf posts={posts.map((post) => ({ post, category: getPostCategory(post.data.tags) }))} />
 </BaseLayout>
 
 <style>
-  .head,
-  .list {
+  .head {
     max-width: 1200px;
     margin-inline: auto;
     padding-inline: 1.5rem;
-  }
-  .head {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
     gap: 2rem;
-    padding-block: clamp(3rem, 9vh, 6rem) 2.4rem;
+    padding-block: clamp(1.4rem, 4.5svh, 3.4rem) clamp(1.6rem, 4svh, 2.6rem);
   }
   .big-title {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(3.4rem, 11vw, 8.5rem);
+    font-size: clamp(3.2rem, 7.4vw, 5.6rem);
     line-height: 1;
     letter-spacing: -0.04em;
   }
@@ -99,10 +92,8 @@ const categoryCounts = Object.fromEntries(
     background: var(--ink);
     color: var(--bg);
   }
-  .list { padding-bottom: 7rem; }
 
   @media (max-width: 720px) {
     .filters { margin-inline: -0.9rem; }
-    .list { padding-bottom: 4.5rem; }
   }
 </style>
