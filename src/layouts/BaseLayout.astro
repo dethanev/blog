@@ -16,6 +16,8 @@ interface Props {
   article?: { publishedTime: Date; tags: string[] };
   noIndex?: boolean;
   showFooter?: boolean;
+  /** Off on full-bleed pages, where the button would sit on top of the panels. */
+  showBackToTop?: boolean;
 }
 const SITE_NAME = "Dethanev 開發室";
 const DEFAULT_TITLE = "Dethanev 開發室";
@@ -28,6 +30,7 @@ const {
   article,
   noIndex = false,
   showFooter = true,
+  showBackToTop = true,
 } = Astro.props;
 const fullTitle = title === DEFAULT_TITLE ? title : `${title} — ${SITE_NAME}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
@@ -187,7 +190,7 @@ const fontFaceCSS = `
           if (title) title.style.viewTransitionName = title.getAttribute("data-vt-name");
         }
         document.addEventListener("click", function (e) {
-          nameCard(e.target instanceof Element ? e.target.closest(".post-card a") : null);
+          nameCard(e.target instanceof Element ? e.target.closest(".post-row a") : null);
           // Keyboard activation reports 0,0; new tabs and same-page anchors never transition.
           var link = e.target instanceof Element ? e.target.closest("a[href]") : null;
           if (!link || e.detail === 0 || link.target === "_blank" || link.getAttribute("href").charAt(0) === "#") return;
@@ -211,7 +214,7 @@ const fontFaceCSS = `
           var from = nav && nav.activation && nav.activation.from;
           if (!from || !from.url) return;
           var path = new URL(from.url).pathname;
-          nameCard(document.querySelector('.post-card a[href="' + path + '"]'));
+          nameCard(document.querySelector('.post-row a[href="' + path + '"]'));
         });
       })();
     </script>
@@ -224,7 +227,7 @@ const fontFaceCSS = `
       <slot />
     </main>
     {showFooter && <Footer />}
-    <BackToTop />
+    {showBackToTop && <BackToTop />}
     <Mascot />
 
     <script is:inline>
@@ -261,68 +264,32 @@ const fontFaceCSS = `
         }
       }
 
-      async function bootCore() {
-        const [{ initInteractions }, { initMascot }, { initAlive }] = await Promise.all([
+      async function boot() {
+        const [{ initLenis }, { initInteractions }, { initMascot }, { initAlive }] = await Promise.all([
+          import("~/scripts/lenis"),
           import("~/scripts/interactions"),
           import("~/scripts/mascot"),
           import("~/scripts/alive"),
         ]);
+        runInit(initLenis);
         runInit(initInteractions);
         runInit(initMascot);
         runInit(initAlive);
       }
 
-      async function bootMotion() {
-        const [{ initLenis }, { initScrollAnimations }] = await Promise.all([
-          import("~/scripts/lenis"),
-          import("~/scripts/scroll-anims"),
-        ]);
-        runInit(initLenis);
-        runInit(initScrollAnimations);
-      }
-
-      function scheduleCoreBoot() {
+      // Everything is ready before the first scroll, so nothing shifts mid-gesture.
+      function scheduleBoot() {
         if ("requestIdleCallback" in window) {
-          window.requestIdleCallback(() => void bootCore(), { timeout: 1200 });
+          window.requestIdleCallback(() => void boot(), { timeout: 1200 });
         } else {
-          setTimeout(() => void bootCore(), 1);
+          setTimeout(() => void boot(), 1);
         }
-      }
-
-      let motionBooted = false;
-      let motionTimer: number | undefined;
-      function scheduleMotionBoot() {
-        if (motionBooted) return;
-
-        const bootOnce = () => {
-          if (motionBooted) return;
-          motionBooted = true;
-          if (motionTimer !== undefined) window.clearTimeout(motionTimer);
-          window.removeEventListener("scroll", bootOnce);
-          window.removeEventListener("wheel", bootOnce);
-          window.removeEventListener("touchstart", bootOnce);
-          window.removeEventListener("keydown", bootOnce);
-          void bootMotion();
-        };
-
-        window.addEventListener("scroll", bootOnce, { once: true, passive: true });
-        window.addEventListener("wheel", bootOnce, { once: true, passive: true });
-        window.addEventListener("touchstart", bootOnce, { once: true, passive: true });
-        window.addEventListener("keydown", bootOnce, { once: true });
-        motionTimer = window.setTimeout(bootOnce, 12000);
       }
 
       runInit(initThemeToggle);
 
-      if (document.readyState === "complete") {
-        scheduleCoreBoot();
-        scheduleMotionBoot();
-      } else {
-        window.addEventListener("load", () => {
-          scheduleCoreBoot();
-          scheduleMotionBoot();
-        }, { once: true });
-      }
+      if (document.readyState === "complete") scheduleBoot();
+      else window.addEventListener("load", scheduleBoot, { once: true });
     </script>
   </body>
 </html>

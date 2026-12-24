@@ -7,197 +7,79 @@ const socials = [
   { label: "Discussions", href: "https://github.com/dethanev/blog/discussions", handle: "dethanev/blog" },
   { label: "RSS", href: "/rss.xml", handle: "訂閱文章" },
 ];
-const friends = [
-  { name: "Friend", note: "DEMO" },
-  { name: "Friend", note: "DEMO" },
-  { name: "Friend", note: "DEMO" },
-];
 ---
 
 <footer class="footer">
-  <div class="footer-grid" data-stagger>
-    <section class="block contact-block" data-stagger-item>
-      <h3 class="block-title">
-        <span class="badge badge-pink">say hi</span>
-      </h3>
-      <ul class="contact-list">
-        {socials.map((s) => (
-          <li>
-            <a href={s.href} class="contact-row">
-              <span class="contact-label">{s.label}</span>
-              <span class="contact-handle">{s.handle} →</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="block friends-block" data-stagger-item>
-      <h3 class="block-title">
-        <span class="badge badge-violet">friends</span>
-      </h3>
-      <ul class="friends-list">
-        {friends.map((friend) => (
-          <li>
-            <span class="friend-row">
-              <span class="friend-name">{friend.name}</span>
-              <span class="friend-note">{friend.note}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="block sign-block" data-stagger-item>
-      <p class="signoff">
-        <span class="signoff-line">made with</span>
-        <span class="badge badge-yellow rotate-it">Astro 7 · Tailwind v4 · GSAP</span>
-      </p>
-      <p class="copyright">© {year} DETHANEV. no rights reserved.</p>
-      <div class="footer-views">
-        <ViewCounter scope="site" tone="footer" />
-      </div>
-    </section>
+  <div class="inner">
+    <ul class="links">
+      {socials.map((s) => (
+        <li><a href={s.href}>{s.label}<span>{s.handle}</span></a></li>
+      ))}
+    </ul>
+    <div class="big-mark" aria-hidden="true">Dethanev</div>
+    <div class="base">
+      <p>© {year} DETHANEV. no rights reserved.</p>
+      <p>made with Astro 7, Tailwind v4, GSAP</p>
+      <ViewCounter scope="site" />
+    </div>
   </div>
-
-  <div class="big-mark" aria-hidden="true" data-reveal>Dethanev</div>
 </footer>
 
 <style>
   .footer {
-    margin-top: 6rem;
+    position: relative;
     border-top: 4px solid var(--ink);
-    background: var(--ink);
-    color: var(--bg);
-    padding: 3rem 1.5rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-bg);
+    padding: 4rem 1.5rem 1.8rem;
     overflow: hidden;
   }
-  :global(.dark) .footer {
-    background: var(--paper);
-    color: var(--ink);
-  }
-  .footer-grid {
+  .inner {
     max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
+    margin-inline: auto;
   }
-  .block-title { margin-bottom: 1.2rem; }
-  .badge {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 0.95rem;
-    padding: 0.25em 0.8em;
-    border: 3px solid var(--bg);
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    text-transform: uppercase;
-  }
-  :global(.dark) .badge { border-color: var(--ink); }
-  .badge-pink { background: var(--accent-pink); color: var(--text-on-pink); }
-  .badge-violet { background: var(--accent-violet); color: var(--text-on-violet); }
-  .badge-yellow { background: var(--accent-yellow); color: var(--text-on-yellow); }
-  .sign-block .badge-yellow {
-    box-sizing: border-box;
-    width: var(--footer-badge-width);
-    text-align: center;
-  }
-  .rotate-it { transform: none; }
-
-  .contact-list,
-  .friends-list {
-    list-style: none;
-    padding: 0;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem 3.5rem;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
   }
-  .contact-row,
-  .friend-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    text-decoration: none;
+  .links a {
+    display: grid;
+    gap: 0.2rem;
     color: inherit;
-    padding: 0.45rem 0;
-    border-bottom: 1.5px solid color-mix(in oklab, var(--bg) 30%, transparent);
-    transition: padding 0.15s ease, background 0.15s ease;
-  }
-  :global(.dark) .contact-row,
-  :global(.dark) .friend-row {
-    border-color: color-mix(in oklab, var(--ink) 20%, transparent);
-  }
-  .contact-row:hover,
-  .friend-row:hover {
-    padding-inline: 0.4rem;
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-  }
-  .contact-label,
-  .friend-name {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
+    text-decoration: none;
   }
-  .contact-handle,
-  .friend-note {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+  .links span {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.95rem;
     opacity: 0.7;
   }
-
-  .signoff {
-    --footer-badge-width: min(100%, 40.75rem, calc(100vw - 3rem));
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    margin-bottom: 0.6rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .signoff-line { opacity: 0.6; }
-  .copyright {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    opacity: 0.5;
-    margin-top: 1rem;
-  }
-  .footer-views {
-    --footer-badge-width: min(100%, 40.75rem, calc(100vw - 3rem));
-    display: flex;
-    margin-top: 1.7rem;
-  }
-
+  .links a:hover { color: var(--color-yellow); }
   .big-mark {
+    margin-block: 3.5rem 2.2rem;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(4rem, 18vw, 14rem);
+    font-size: min(14.8vw, 12rem);
     line-height: 0.85;
-    letter-spacing: -0.04em;
-    -webkit-text-stroke: 2px var(--bg);
-    color: transparent;
-    margin-top: 1.5rem;
-    pointer-events: none;
-    white-space: nowrap;
-    overflow: hidden;
+    letter-spacing: -0.05em;
     text-align: center;
+    white-space: nowrap;
+    color: var(--accent-pink);
+    pointer-events: none;
   }
-  :global(.dark) .big-mark {
-    -webkit-text-stroke: 2px var(--ink);
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2.5rem;
+    font-size: 0.9rem;
   }
-
-  @media (max-width: 720px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-      gap: 1.8rem;
-    }
-
-    .big-mark {
-      font-size: calc(16.666vw - 0.5rem);
-    }
-  }
+  .base p { opacity: 0.7; }
 </style>

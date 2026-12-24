@@ -136,14 +136,7 @@ html.vt-arrive .mascot-dock {
   display: inline-block;
 }
 
-/* Scroll velocity: grids lean into fast scrolling (set by scroll-anims.ts). */
-[data-velocity] {
-  transform: skewY(calc(var(--vel, 0) * 1deg));
-  transform-origin: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-velocity] { transform: none; }
   .m-in,
   .m-in-pop,
   .m-in-slide {

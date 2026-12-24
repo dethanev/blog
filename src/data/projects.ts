@@ -1,8 +1,10 @@
 import type { ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
 import { sortPostsNewestFirst } from "~/lib/utils";
-import quizlabImage from "~/assets/projects/quizlab.png";
-import algolabImage from "~/assets/projects/algolab.png";
+import driveworthImage from "~/assets/projects/driveworth.png";
+import hawkguardImage from "~/assets/projects/hawkguard.png";
+import linkpetImage from "~/assets/projects/linkpet-1.png";
+import tap2goImage from "~/assets/projects/tap2go.png";
 
 export interface Project {
   /** Referenced by a post's `project` frontmatter field. */
@@ -14,34 +16,17 @@ export interface Project {
   stack: string[];
   /** Live site of the project, opened in a new tab. */
   siteUrl?: string;
-  image?: { src: ImageMetadata; alt: string };
-  /** Featured projects are the live labs shown first. */
-  featured?: boolean;
+  /** Portrait crop of the app; `side` is the part of the screenshot to keep. */
+  image?: {
+    src: ImageMetadata;
+    alt: string;
+    side: "left" | "top" | "right";
+    /** Closes in on the phone, past the simulator window around it. */
+    zoom?: { scale: number; origin: string };
+  };
 }
 
 export const projects: Project[] = [
-  {
-    id: "quizlab",
-    name: "QuizLab",
-    description: "智慧考題學習實驗室・匯入 PDF 或文字題庫，透過互動作答、即時解析與錯題複習，幫助理解知識而非死背答案，並依照自己的學習進度反覆練習，讓考試準備更有效率。",
-    status: "Live",
-    color: "lime",
-    stack: ["Nuxt 4", "Tailwind v4", "PWA", "IndexedDB"],
-    siteUrl: "https://quizlab.dethanev.app/",
-    image: { src: quizlabImage, alt: "智慧考題學習實驗室 Dethanev QuizLab 網站封面" },
-    featured: true,
-  },
-  {
-    id: "algolab",
-    name: "AlgoLab",
-    description: "演算法視覺化實驗室・貼上 Python 程式碼，透過逐步執行、變數追蹤與資料結構視覺化，幫助理解程式邏輯與演算法原理，並能自由控制執行步驟，讓抽象的演算法變得更直觀。",
-    status: "Live",
-    color: "yellow",
-    stack: ["Nuxt", "Pyodide", "CodeMirror", "Web Worker"],
-    siteUrl: "https://algolab.dethanev.app/",
-    image: { src: algolabImage, alt: "演算法視覺化實驗室 Dethanev AlgoLab 網站封面" },
-    featured: true,
-  },
   {
     id: "blog",
     name: "this blog",
@@ -57,6 +42,7 @@ export const projects: Project[] = [
     status: "Prototype",
     color: "pink",
     stack: ["SwiftUI", "ARKit", "RealityKit"],
+    image: { src: linkpetImage, alt: "LinkPet 首頁：選擇角色與 2D 陪伴、AR 空間模式", side: "top" },
   },
   {
     id: "driveworth",
@@ -65,6 +51,7 @@ export const projects: Project[] = [
     status: "In Development",
     color: "violet",
     stack: ["Flutter", "Data Model"],
+    image: { src: driveworthImage, alt: "DriveWorth 的 TCO 總擁有成本分析畫面", side: "right", zoom: { scale: 1.17, origin: "35% 51%" } },
   },
   {
     id: "hawkguard",
@@ -73,6 +60,7 @@ export const projects: Project[] = [
     status: "Prototype",
     color: "paper",
     stack: ["Flutter"],
+    image: { src: hawkguardImage, alt: "HawkGuard 首頁：電話、網址、文字、圖片四種快速分析", side: "right", zoom: { scale: 1.226, origin: "28% 50%" } },
   },
   {
     id: "tap2go",
@@ -81,6 +69,7 @@ export const projects: Project[] = [
     status: "Practice",
     color: "yellow",
     stack: ["Flutter", "Dart"],
+    image: { src: tap2goImage, alt: "Tap2Go 首頁：紫色 App Bar 與底部導覽列", side: "left", zoom: { scale: 1.246, origin: "81% 40%" } },
   },
 ];
 

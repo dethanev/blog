@@ -1,0 +1,101 @@
+---
+import { formatDate, postTransitionName } from "~/lib/utils";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  category?: string;
+  headingLevel?: "h2" | "h3";
+}
+const { post, category, headingLevel = "h3" } = Astro.props;
+const { title, description, date, tags, variant } = post.data;
+const Heading = headingLevel;
+// Same mapping as PostLayout, so a row floods with the colour its post opens in.
+const accent = variant === "paper" ? "yellow" : variant;
+---
+
+<article
+  class="post-row"
+  style={`--row:var(--accent-${accent});--on-row:var(--text-on-${accent})`}
+  data-post-tags={tags.join(",")}
+  data-post-category={category}
+>
+  <a href={`/blog/${post.id}/`}>
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    <div class="copy">
+      <Heading class="title" data-vt-name={postTransitionName(post.id)}>{title}</Heading>
+      <p>{description}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .post-row {
+    /* Overlapping borders keep a line on top whichever rows are filtered out. */
+    margin-top: -3px;
+    border-block: 3px solid var(--ink);
+  }
+  a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 1.7rem 1.2rem 1.8rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  /* The colour rises from the bottom edge like ink. */
+  a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--row);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  time,
+  .copy { transition: translate 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.7vw, 2.1rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    max-width: 44rem;
+    margin-top: 0.5rem;
+    line-height: 1.6;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+
+  a:focus-visible,
+  a:active { color: var(--on-row); }
+  a:is(:focus-visible, :active)::before { transform: scaleY(1); }
+  a:is(:focus-visible, :active) p { color: inherit; }
+  @media (hover: hover) {
+    a:hover { color: var(--on-row); }
+    a:hover::before { transform: scaleY(1); }
+    a:hover :is(time, .copy) { translate: 1.2rem 0; }
+    a:hover p { color: inherit; }
+  }
+
+  @media (max-width: 720px) {
+    a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+      padding: 1.3rem 0 1.4rem;
+    }
+    p { font-size: 0.95rem; }
+  }
+</style>

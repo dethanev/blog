@@ -20,9 +20,8 @@ type PushGroup = {
   dirty: boolean;
 };
 
-const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+=?!<>/";
 const LIGHT_INTERVAL = 160;
-const PUSH_SELECTOR = "[data-push], [data-hero-title]";
+const PUSH_SELECTOR = "[data-push]";
 // CJK characters stand alone so titles can still wrap between them; Latin
 // runs stay in one nowrap word so they never break mid-word.
 const CJK = "\\u2E80-\\u9FFF\\uF900-\\uFAFF\\uFF00-\\uFFEF\\u3000-\\u303F";
@@ -95,66 +94,6 @@ function splitGlyphs(el: HTMLElement): HTMLElement[] {
   return Array.from(el.querySelectorAll<HTMLElement>("[data-ch]"));
 }
 
-function initScramble() {
-  const titles = document.querySelectorAll<HTMLElement>("[data-scramble]");
-  if (titles.length === 0) return;
-
-  const run = (el: HTMLElement) => {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) =>
-        n.parentElement?.closest(".sr-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-    });
-    const nodes: { node: Text; text: string; offset: number }[] = [];
-    let total = 0;
-    while (walker.nextNode()) {
-      const node = walker.currentNode as Text;
-      if (!node.data.trim()) continue;
-      nodes.push({ node, text: node.data, offset: total });
-      total += node.data.length;
-    }
-    // Split titles already expose their text through an sr-only copy.
-    const needsLabel = !el.hasAttribute("aria-label") && !el.querySelector(".sr-only");
-    if (needsLabel) el.setAttribute("aria-label", el.textContent?.trim() ?? "");
-
-    const start = performance.now();
-    const duration = 700;
-    const frame = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      const settled = Math.floor(total * p);
-      for (const { node, text, offset } of nodes) {
-        let out = "";
-        for (let i = 0; i < text.length; i++) {
-          const c = text[i];
-          out +=
-            offset + i < settled || !/[A-Za-z0-9]/.test(c)
-              ? c
-              : SCRAMBLE_GLYPHS[(Math.random() * SCRAMBLE_GLYPHS.length) | 0];
-        }
-        if (node.data !== out) node.data = out;
-      }
-      if (p < 1) {
-        requestAnimationFrame(frame);
-        return;
-      }
-      if (needsLabel) el.removeAttribute("aria-label");
-      el.dispatchEvent(new Event("alive:settled", { bubbles: true }));
-    };
-    requestAnimationFrame(frame);
-  };
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        io.unobserve(entry.target);
-        run(entry.target as HTMLElement);
-      }
-    },
-    { rootMargin: "0px 0px -15% 0px" },
-  );
-  titles.forEach((el) => io.observe(el));
-}
-
 function createPushGroups(): PushGroup[] {
   const make = (el: HTMLElement, mode: PushGroup["mode"], glyphs: HTMLElement[]): PushGroup => ({
     el,
@@ -205,9 +144,6 @@ function measureGroup(g: PushGroup, box: DOMRect) {
 
 function initPointerLayer() {
   const root = document.documentElement;
-  const hero = document.querySelector<HTMLElement>("[data-hero]");
-  const shapes = hero ? Array.from(hero.querySelectorAll<HTMLElement>("[data-depth]")) : [];
-  const shapeSprings = shapes.map(spring);
   const groups = createPushGroups();
 
   let px = window.innerWidth / 2;
@@ -220,11 +156,8 @@ function initPointerLayer() {
   const markDirty = () => groups.forEach((g) => (g.dirty = true));
   window.addEventListener("resize", markDirty, { passive: true });
   document.fonts?.ready.then(markDirty).catch(() => {});
-  // Entrance animations and scrambles move glyphs; remeasure afterwards.
-  groups.forEach((g) => {
-    g.el.addEventListener("animationend", () => (g.dirty = true));
-    g.el.addEventListener("alive:settled", () => (g.dirty = true));
-  });
+  // Entrance animations move glyphs; remeasure afterwards.
+  groups.forEach((g) => g.el.addEventListener("animationend", () => (g.dirty = true)));
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const g = groups.find((x) => x.el === entry.target);
@@ -237,39 +170,17 @@ function initPointerLayer() {
 
   // Magnetic targets: only elements under or just left by the pointer are
   // simulated, so the loop never measures the whole page.
-  // Cards lean gently toward the pointer like a post card; small controls
-  // (stickers, buttons, links) get a stronger pull.
-  const CARD_SELECTOR = [
-    ".post-card",
-    ".lab-card",
-    ".project-card",
-    ".category-card",
-    ".h-card",
-    ".h-end",
-    ".cta-inner",
-    ".stack-item",
-    ".live-card",
-    ".more-card",
-    ".nav-card",
-    ".wakatime-card",
-    ".certification-card",
-    ".mos-card",
-    ".now .card",
-    "[data-magnetic-card]",
-  ].join(", ");
-  const MAGNET_SELECTOR = `[data-sticker], .cta, .lab-link, .see-all, .filter-btn, [data-magnetic], ${CARD_SELECTOR}`;
-  const magnets = new Map<HTMLElement, { s: Spring; hot: boolean; card: boolean }>();
+  const magnets = new Map<HTMLElement, { s: Spring; hot: boolean }>();
 
   const onOver = (e: PointerEvent) => {
     const target = e.target as Element | null;
     if (!target) return;
-    const el = target.closest<HTMLElement>(MAGNET_SELECTOR);
+    const el = target.closest<HTMLElement>("[data-sticker]");
     magnets.forEach((m, node) => {
       if (node !== el) m.hot = false;
     });
     if (el) {
-      const card = el.matches(CARD_SELECTOR);
-      const m = magnets.get(el) ?? { s: spring(), hot: true, card };
+      const m = magnets.get(el) ?? { s: spring(), hot: true };
       m.hot = true;
       magnets.set(el, m);
     }
@@ -298,7 +209,6 @@ function initPointerLayer() {
     // Read every rect first, then write: keeps it to one layout per frame.
     const rects = new Map<HTMLElement, DOMRect>();
     if (pointerInside) magnets.forEach((m, el) => m.hot && rects.set(el, el.getBoundingClientRect()));
-    const hr = hero?.getBoundingClientRect();
     const boxes = new Map<PushGroup, DOMRect>();
     for (const g of groups) {
       if (!g.visible) continue;
@@ -331,11 +241,9 @@ function initPointerLayer() {
       if (m.hot && rect) {
         const dx = px - (rect.left + rect.width / 2);
         const dy = py - (rect.top + rect.height / 2);
-        const pull = m.card ? 0.04 : 0.22;
-        const max = m.card ? 8 : 12;
-        tx = Math.max(-max, Math.min(max, dx * pull));
-        ty = Math.max(-max, Math.min(max, dy * pull));
-        tr = m.card ? (dx / rect.width) * 2.4 : (dx / rect.width) * 6;
+        tx = Math.max(-12, Math.min(12, dx * 0.22));
+        ty = Math.max(-12, Math.min(12, dy * 0.22));
+        tr = (dx / rect.width) * 6;
       }
       const live = step(m.s, tx, ty, tr, 0.16, 0.7);
       el.style.translate = `${m.s.x.toFixed(2)}px ${m.s.y.toFixed(2)}px`;
@@ -411,23 +319,6 @@ function initPointerLayer() {
       });
     });
 
-    // Hero: stars parallax, grid glows under the pointer.
-    if (hero && hr) {
-      const inHero = pointerInside && py >= hr.top && py <= hr.bottom && hr.bottom > 0;
-      setVar(hero, "--mx", `${(px - hr.left).toFixed(0)}px`);
-      setVar(hero, "--my", `${(py - hr.top).toFixed(0)}px`);
-      setVar(hero, "--glow", inHero ? "1" : "0");
-
-      const nx = pointerInside ? px / w - 0.5 : 0;
-      const ny = pointerInside ? py / h - 0.5 : 0;
-      shapes.forEach((el, i) => {
-        const depth = Number(el.dataset.depth ?? 0.5);
-        const s = shapeSprings[i];
-        if (step(s, -nx * 70 * depth, -ny * 50 * depth, 0, 0.06, 0.82)) moving = true;
-        el.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0)`;
-      });
-    }
-
     if (moving) raf = requestAnimationFrame(tick);
   };
 
@@ -438,7 +329,7 @@ function initPointerLayer() {
   window.addEventListener("pointermove", onMove, { passive: true });
   document.addEventListener("pointerover", onOver, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
-  // Titles scroll (or the hero pins) under a still pointer.
+  // Titles scroll under a still pointer.
   window.addEventListener("scroll", wake, { passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && raf) {
@@ -454,10 +345,8 @@ export function initAlive() {
   root.dataset.aliveBound = "1";
   if (!root.classList.contains("m-ready")) return;
 
-  // Split before scrambling so the scramble walks the final glyph nodes.
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     root.classList.add("alive-pointer");
     initPointerLayer();
   }
-  initScramble();
 }

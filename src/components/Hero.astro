@@ -1,289 +1,154 @@
 ---
-import Sticker from "./Sticker.astro";
+import { NAME_LAYOUTS, toPathData } from "~/lib/letterforms";
 
-// Each glyph is its own span so the pointer can shove letters around.
-// The h1 keeps its words via aria-label; glyph spans are presentational.
-let glyph = 0;
-const chars = (text: string) =>
-  [...text].map((c) => ({ c: c === " " ? "\u00a0" : c, i: glyph++ }));
-const line1 = chars("HEY,");
-const line2a = chars("I'M ");
-const name = chars("DETHANEV");
-const line2b = chars(".");
+// The SVGs are the hero without JS or motion, and they place the canvas letters.
+const names = Object.entries(NAME_LAYOUTS).map(([id, layout]) => ({
+  id,
+  viewBox: `0 0 ${layout.width} ${layout.height}`,
+  d: toPathData(layout),
+}));
 ---
 
 <section class="hero" data-hero>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="grid-glow" aria-hidden="true"></div>
-  <div class="hero-shapes" aria-hidden="true">
-    <span class="shape star star-a" data-depth="0.9">✦</span>
-    <span class="shape star star-b" data-depth="0.5">✦</span>
-    <span class="shape star star-c" data-depth="1.2">✦</span>
-  </div>
-
-  <div class="hero-inner">
-    <div class="kicker m-in-slide">
-      <span class="kicker-block">EST. 2026</span>
-      <span class="kicker-dots">●●●</span>
-      <span class="kicker-block kicker-block--alt">APP / WEB / SERVER</span>
-    </div>
-
-    <h1 class="hero-title heading-stroke" data-hero-title aria-label="HEY, I'M DETHANEV.">
-      <span class="line" aria-hidden="true">{line1.map((g) => <span class="ch" style={`--c:${g.i}`} data-ch>{g.c}</span>)}</span>
-      <span class="line" aria-hidden="true">{line2a.map((g) => <span class="ch" style={`--c:${g.i}`} data-ch>{g.c}</span>)}<em class="name-box">{name.map((g) => <span class="ch" style={`--c:${g.i}`} data-ch>{g.c}</span>)}</em>{line2b.map((g) => <span class="ch" style={`--c:${g.i}`} data-ch>{g.c}</span>)}</span>
+  <div class="stage">
+    <h1 class="name">
+      <span class="sr-only">Dethanev</span>
+      {names.map(({ id, viewBox, d }) => (
+        <svg class={`name-${id}`} viewBox={viewBox} data-hero-name aria-hidden="true" focusable="false">
+          <path class="name-shadow" d={d} fill-rule="evenodd" transform="translate(5 5)" />
+          <path class="name-front" d={d} fill-rule="evenodd" />
+        </svg>
+      ))}
     </h1>
 
-    <p class="hero-sub" aria-hidden="true">
-      <span class="zh">&nbsp;</span>
-      <span class="en">&nbsp;</span>
+    <div class="beyond" data-hero-beyond>
+      <div class="beyond-inner">
+        <slot />
+      </div>
+    </div>
+
+    <canvas class="scene" data-hero-canvas aria-hidden="true"></canvas>
+
+    <p class="cue" data-hero-cue aria-hidden="true">
+      往下捲，穿過 D
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M12 3v17M4.5 13l7.5 7.5 7.5-7.5" /></svg>
     </p>
-
-    <div class="hero-stickers">
-      <Sticker class="hero-sticker--yellow-left" text="✦ 看作品 ✦" href="/projects/" color="yellow" rotate={0} size="md" />
-      <Sticker class="hero-sticker--pink" text="✦ Dethanev ✦" color="pink" rotate={0} size="md" />
-      <Sticker class="hero-sticker--yellow-right" text="✦ 讀文章 ✦" href="/blog/" color="yellow" rotate={0} size="md" />
-    </div>
-
-    <div class="scroll-cue m-in" style="--i:7" aria-hidden="true">
-      <span>↓ scroll</span>
-      <span class="bar"></span>
-    </div>
   </div>
 </section>
 
+<script>
+  import { initHero } from "~/scripts/hero";
+  initHero();
+</script>
+
 <style>
-  .hero-stickers > :global(*) {
-    animation: m-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
-  }
-  .hero-stickers > :global(:nth-child(1)) { animation-delay: 0.38s; }
-  .hero-stickers > :global(:nth-child(2)) { animation-delay: 0.48s; }
-  .hero-stickers > :global(:nth-child(3)) { animation-delay: 0.58s; }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-stickers > :global(*) { animation: none; }
-  }
   .hero {
+    --hero-line: var(--color-ink);
+    --hero-under: var(--color-ink);
+    /* Slides under the nav so the scene fills the whole screen. */
+    margin-top: calc(-1 * var(--nav-space));
+  }
+  :global(html.dark) .hero { --hero-under: #3a3166; }
+  .stage {
     position: relative;
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 6rem 1.5rem 4rem;
-    /* Hide the page grid here so only the hero's own faded grid shows.
-       First shadow covers the strip behind the nav; second fades the grid
-       back in below the hero, matching .grid-clear. */
-    background-color: var(--bg);
-    box-shadow: 0 -12rem 0 0 var(--bg), 0 0 120px 60px var(--bg);
   }
-  .grid-bg {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--ink) 8%, transparent) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-    z-index: 0;
-  }
-  /* Brighter grid that only shows in a pool around the pointer. */
-  .grid-glow {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--accent-pink) 55%, transparent) 1.5px, transparent 1.5px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--accent-pink) 55%, transparent) 1.5px, transparent 1.5px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), black 0%, transparent 100%);
-    opacity: var(--glow, 0);
-    transition: opacity 0.4s ease;
-  }
-  .hero-shapes {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .shape {
-    position: absolute;
+  .name {
     display: grid;
     place-items: center;
-    color: var(--ink);
-    animation: m-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, drift 7s ease-in-out infinite alternate;
-    animation-delay: 0.7s, 1.3s;
+    height: 100svh;
+    padding: calc(var(--nav-space) + 1rem) 4vw 5.5rem;
+    box-sizing: border-box;
   }
-  .star {
-    font-size: 3.4rem;
-    line-height: 1;
-    color: var(--accent-yellow);
-    -webkit-text-stroke: 2px var(--ink);
-  }
-  .star-a { top: 16%; left: 9%; }
-  .star-b { bottom: 22%; right: 11%; font-size: 2.4rem; animation-duration: 0.6s, 9s; }
-  .star-c { top: 24%; right: 18%; font-size: 1.6rem; color: var(--accent-pink); animation-duration: 0.6s, 6s; }
-  @keyframes drift {
-    from { rotate: -8deg; }
-    to { rotate: 10deg; }
-  }
-  .hero-inner {
-    position: relative;
-    z-index: 1;
-    max-width: 1100px;
+  .name svg {
+    display: none;
     width: 100%;
-    text-align: center;
+    height: 100%;
+    max-width: 1720px;
+    min-height: 0;
+    overflow: visible;
   }
-  .kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.6rem;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .name-front {
+    fill: var(--accent-pink);
+    stroke: var(--color-ink);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
   }
-  .kicker-block {
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    padding: 0.25em 0.7em;
+  .name-shadow { fill: var(--shadow-color); }
+  @media (min-aspect-ratio: 1/1) {
+    .name .name-row { display: block; }
   }
-  .kicker-block--alt {
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-    border-color: var(--ink);
-  }
-  .kicker-dots { color: var(--accent-pink); }
-  .hero-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(3.5rem, 11vw, 9rem);
-    line-height: 0.92;
-    letter-spacing: -0.04em;
-    margin: 0 auto 1.5rem;
-    transition: -webkit-text-stroke 0.3s ease, color 0.3s ease;
-  }
-  /* Unbounded's variable outlines overlap inside each glyph. Painting a
-     background-coloured fill over a double-width stroke leaves a clean edge. */
-  .hero-title:not(:global(.heading-fill)) {
-    -webkit-text-stroke-width: 4px;
-    paint-order: stroke fill;
-    color: var(--bg);
-  }
-  .hero-title .line {
-    display: block;
-  }
-  /* Glyphs drop in one by one; transform stays free for pointer physics. */
-  .ch {
-    display: inline-block;
-    animation: m-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
-    animation-delay: calc(var(--c) * 45ms + 120ms);
-    will-change: transform;
-  }
-  .hero-title em {
-    font-style: normal;
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    -webkit-text-stroke: 0;
-    padding: 0.12em 0.15em 0.08em;
-    line-height: 1;
-    display: inline-block;
-    transform: rotate(0deg);
-    margin-inline: 0.1em;
-    border: none;
-    box-shadow:
-      0 0 0 4px var(--ink),
-      calc(10px * var(--sx)) calc(10px * var(--sy)) 0 0 var(--shadow-color);
-    animation: m-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.3s backwards;
-    transition: box-shadow 0.2s linear;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-title em { animation: none; }
-  }
-  :global(.dark) .hero-title em {
-    color: var(--ink);
-  }
-  .hero-sub {
-    max-width: 38ch;
-    margin: 0 auto 2.4rem;
-    font-size: clamp(1rem, 1.3vw, 1.15rem);
-    line-height: 1.55;
-  }
-  .hero-sub .zh { display: block; }
-  .hero-sub .en {
-    display: block;
-    margin-top: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    color: var(--muted);
-    letter-spacing: -0.01em;
-  }
-  .hero-stickers {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 3rem;
-  }
-  .scroll-cue {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.75rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    animation: bob 1.8s ease-in-out infinite;
-  }
-  .scroll-cue .bar {
-    width: 2px;
-    height: 28px;
-    background: var(--ink);
-  }
-  @keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
+  @media not (min-aspect-ratio: 1/1) {
+    .name .name-stack { display: block; }
   }
 
-  @media (max-width: 640px) {
-    .star-a { font-size: 2.2rem; top: 11%; left: 5%; }
-    .star-b { font-size: 1.8rem; bottom: 14%; right: 6%; }
-    .star-c { top: 15%; right: 8%; }
-    .hero {
-      min-height: calc(100dvh + 8rem);
-    }
-    .hero-title {
-      font-size: 11.5vw;
-      line-height: 1.18;
-    }
-    .hero-stickers {
-      display: grid;
-      grid-template-columns: repeat(2, max-content);
-      gap: 0.8rem;
-    }
-    .hero-stickers > :global(.sticker) {
-      padding: 0.45rem 0.65rem;
-      font-size: clamp(0.75rem, 3.5vw, 0.9rem);
-    }
-    .hero-stickers > :global(.hero-sticker--yellow-left) {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .hero-stickers > :global(.hero-sticker--yellow-right) {
-      grid-column: 2;
-      grid-row: 1;
-    }
-    .hero-stickers > :global(.hero-sticker--pink) {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: center;
-    }
+  .beyond {
+    display: grid;
+    align-items: center;
+    background: var(--accent-yellow);
+    color: var(--text-on-yellow);
+    padding: calc(var(--nav-space) + 1rem) 1.5rem 4rem;
+    box-sizing: border-box;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .ch,
-    .shape { animation: none; }
+  .beyond-inner {
+    width: 100%;
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+  @media (max-height: 34rem) {
+    .beyond { padding-block: var(--nav-space) 0.5rem; }
+  }
+  .scene,
+  .cue { display: none; }
+
+  /* With motion allowed the stage sticks while the camera flies through it. */
+  :global(html.m-ready) .hero {
+    height: 340svh;
+  }
+  :global(html.m-ready) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--accent-yellow);
+  }
+  :global(html.m-ready) .name {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* Only shown if the canvas never takes over. */
+  :global(html.m-ready) .name svg {
+    animation: m-fade 0.2s 3s backwards;
+  }
+  :global(html.m-ready) .is-live .name svg { visibility: hidden; }
+  :global(html.m-ready) .beyond {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  :global(html.m-ready) .scene {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: var(--bg);
+    touch-action: pan-y;
+  }
+  :global(html.m-ready) .is-live .scene { background: none; }
+  :global(html.m-ready) .cue {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    pointer-events: none;
   }
 </style>

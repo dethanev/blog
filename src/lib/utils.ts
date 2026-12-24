@@ -23,12 +23,6 @@ export function readingTime(text: string): number {
   return minutes;
 }
 
-export const TILT_ANGLES = [-2.5, 1.5, -1, 2, -1.8, 1.2];
-
-export function pickTilt(seed: number): number {
-  return TILT_ANGLES[Math.abs(seed) % TILT_ANGLES.length];
-}
-
 export function hashString(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;

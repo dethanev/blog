@@ -3,25 +3,14 @@ import { initViewCounters } from "./views";
 
 const CONFETTI_COLORS = ["#ff5c8a", "#fcec52", "#b8e14a", "#7b61ff", "#2de2e6"];
 
-type MotionLibs = {
-  gsap: typeof import("gsap").gsap;
-  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
-};
-
 type LenisHandle = {
   scrollTo: (target: number) => void;
 };
 
-let motionLibs: Promise<MotionLibs> | null = null;
+let motionLibs: Promise<typeof import("gsap")> | null = null;
 
 function loadMotionLibs() {
-  motionLibs ??= Promise.all([
-    import("gsap"),
-    import("gsap/ScrollTrigger"),
-  ]).then(([{ gsap }, { ScrollTrigger }]) => {
-    gsap.registerPlugin(ScrollTrigger);
-    return { gsap, ScrollTrigger };
-  });
+  motionLibs ??= import("gsap");
   return motionLibs;
 }
 
@@ -95,6 +84,22 @@ function initScrollProgress() {
     window.removeEventListener("scroll", updateState);
     window.removeEventListener("resize", updateState);
   };
+  updateState();
+}
+
+// Fills the rail beside a post while its text passes the middle of the screen.
+function initReadingProgress() {
+  const bar = document.querySelector<HTMLElement>("[data-reading-progress]");
+  const content = document.querySelector<HTMLElement>(".prose-body");
+  if (!bar || !content) return;
+
+  const updateState = () => {
+    const rect = content.getBoundingClientRect();
+    const progress = (window.innerHeight / 2 - rect.top) / rect.height;
+    bar.style.transform = `scaleY(${Math.min(Math.max(progress, 0), 1)})`;
+  };
+  window.addEventListener("scroll", updateState, { passive: true });
+  window.addEventListener("resize", updateState, { passive: true });
   updateState();
 }
 
@@ -261,19 +266,10 @@ function initTagFilter() {
     });
 
     let visibleCount = 0;
-    const replay = document.documentElement.classList.contains("m-ready");
     cards.forEach((card) => {
       const visible = target === "all" || card.dataset.postCategory === target;
       card.hidden = !visible;
-      if (!visible) return;
-      if (replay) {
-        // Re-run the reveal so the filtered set drops in one after another.
-        card.style.setProperty("--i", String(Math.min(visibleCount, 8)));
-        card.classList.remove("is-in");
-        void card.offsetWidth;
-        card.classList.add("is-in");
-      }
-      visibleCount += 1;
+      if (visible) visibleCount += 1;
     });
     if (count) count.textContent = String(visibleCount);
   };
@@ -392,6 +388,7 @@ function initCodeCopy() {
 export function initInteractions() {
   initViewCounters();
   initScrollProgress();
+  initReadingProgress();
   initStickers();
   initThemeToggle();
   initClap();

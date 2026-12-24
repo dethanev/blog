@@ -7,26 +7,24 @@ const updated = new Date("2026-11-05");
 
 const items = [
   { color: "pink", layout: "feature", status: "active", title: "主線任務", body: "做個人專案、學 Python 資料結構與演算法，同時把 Web 開發練得更扎實。學習中遇到的需求，就試著做成真的能用的工具。" },
-  { color: "pink", layout: "normal", status: "done", title: "剛完成", body: "QuizLab 和 AlgoLab 開發完成並上線，Blog 也補上作品集頁，把做過的東西放在同一個地方。" },
-  { color: "violet", layout: "normal", status: "tuning", title: "還在調", body: "持續優化 QuizLab、AlgoLab 的功能和使用體驗，先從自己實際用的時候卡住的地方開始修。" },
-  { color: "yellow", layout: "normal", status: "learning", title: "正在學", body: "Python、資料結構與演算法。寫完的題目會丟進 AlgoLab，一步一步看資料怎麼變。" },
-  { color: "lime", layout: "normal", status: "drafting", title: "最近在寫", body: "整理 QuizLab、AlgoLab 的開發紀錄和技術文章，把當時怎麼判斷、怎麼修正寫清楚。" },
+  { color: "yellow", layout: "normal", status: "learning", title: "正在學", body: "Python、資料結構與演算法。" },
+  { color: "lime", layout: "normal", status: "drafting", title: "最近在寫", body: "開發紀錄和技術文章，把當時怎麼判斷、怎麼修正寫清楚。" },
   { color: "yellow", layout: "normal", status: "next", title: "下一步", body: "繼續完善作品集、累積實作經驗，再決定下一個值得做的工具。" },
 ];
 
 const mainTimeline = [
-  { step: "now", state: "current", title: "邊用邊改", lines: ["QuizLab / AlgoLab", "功能與體驗"] },
+  { step: "now", state: "current", title: "邊用邊改", lines: ["Web 開發", "功能與體驗"] },
   { step: "next", state: "current", title: "邊學邊寫", lines: ["Python / DSA", "整理成文章"] },
   { step: "goal", state: "queued", title: "累積作品", lines: ["更多真的", "能用的工具"] },
 ];
 ---
 
-<BaseLayout title="近況" description="Dethanev 的近況頁，記錄目前的個人專案、Python 資料結構與演算法學習，以及 QuizLab、AlgoLab 的開發進度。">
+<BaseLayout title="近況" description="Dethanev 的近況頁，記錄目前的個人專案、Python 資料結構與演算法學習，以及接下來想做的事。">
   <section class="now">
-    <header class="now-head grid-clear">
+    <header class="now-head">
       <h1 class="title" data-push>
         <span class="line m-in" style="--i:0">近況</span>
-        <span class="line now-word m-in" style="--i:1" data-scramble>NOW.</span>
+        <span class="line now-word m-in" style="--i:1">NOW.</span>
       </h1>
       <p class="updated m-in-pop" style="--i:2">
         <span class="updated-label">last updated</span>
@@ -73,7 +71,7 @@ const mainTimeline = [
       ))}
     </div>
 
-    <p class="footnote grid-clear">
+    <p class="footnote">
       這頁我有想到就改一下。如果距離 last updated 已經一年了，請假裝沒看到。
     </p>
   </section>
@@ -151,6 +149,10 @@ const mainTimeline = [
     align-content: stretch;
     grid-template-rows: auto minmax(0, 1fr);
     gap: 1.6rem;
+  }
+  .grid > .card:last-child {
+    grid-column: 1 / -1;
+    min-height: auto;
   }
   .card:hover {
     transform: translate(-3px, -3px);

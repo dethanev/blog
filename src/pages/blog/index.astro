@@ -1,16 +1,16 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import PostCard from "~/components/PostCard.astro";
+import PostRow from "~/components/PostRow.astro";
 import { getCollection } from "astro:content";
 import { sortPostsNewestFirst } from "~/lib/utils";
 
 const posts = sortPostsNewestFirst(await getCollection("posts", ({ data }) => !data.draft));
 
 const categories = [
-  { id: "project", label: "專案實作", description: "作品、產品與踩坑紀錄", mark: "↗", color: "pink" },
-  { id: "tech", label: "技術筆記", description: "開發工具與實作方法", mark: "{ }", color: "yellow" },
-  { id: "design", label: "設計探索", description: "介面、動態與視覺觀察", mark: "✦", color: "lime" },
-  { id: "meta", label: "站務隨筆", description: "關於這個網站的近況", mark: "…", color: "violet" },
+  { id: "project", label: "專案實作" },
+  { id: "tech", label: "技術筆記" },
+  { id: "design", label: "設計探索" },
+  { id: "meta", label: "站務隨筆" },
 ] as const;
 
 type CategoryId = (typeof categories)[number]["id"];
@@ -28,150 +28,81 @@ const categoryCounts = Object.fromEntries(
 ---
 
 <BaseLayout title="文章" description="Dethanev 開發室的文章列表，整理 Dethanev 的 App、Web、後端服務、自架系統、作品集與 side project 開發筆記。">
-  <section class="blog-head">
-    <div class="head-inner">
-      <h1 class="sr-only">所有文章</h1>
-
-      <div class="category-grid" aria-label="文章分類" data-stagger>
-        <button type="button" class="category-card category-all is-active" data-category-filter="all" aria-pressed="true" data-stagger-item>
-          <span class="category-top"><span class="category-mark">ALL</span><strong>{posts.length}</strong></span>
-          <span class="category-label">全部文章</span>
-          <span class="category-description">一次看看所有內容</span>
+  <header class="head">
+    <h1 class="big-title" data-push><span class="m-in">文章</span></h1>
+    <div class="filters" role="group" aria-label="文章分類">
+      <button type="button" class="is-active" data-category-filter="all" aria-pressed="true">
+        全部 <span>{posts.length}</span>
+      </button>
+      {categories.map(({ id, label }) => (
+        <button type="button" data-category-filter={id} aria-pressed="false">
+          {label} <span>{categoryCounts[id]}</span>
         </button>
-        {categories.map((category) => (
-          <button
-            type="button"
-            class:list={["category-card", `category-${category.color}`]}
-            data-category-filter={category.id}
-            data-stagger-item
-            aria-pressed="false"
-          >
-            <span class="category-top"><span class="category-mark">{category.mark}</span><strong>{categoryCounts[category.id]}</strong></span>
-            <span class="category-label">{category.label}</span>
-            <span class="category-description">{category.description}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="posts-section">
-    <p class="filter-status grid-clear" aria-live="polite">
-      顯示 <strong data-filter-count>{posts.length}</strong> 篇文章
-    </p>
-    <div class="posts-list" data-velocity>
-      {posts.map((p, i) => (
-        <PostCard
-          href={`/blog/${p.id}/`}
-          title={p.data.title}
-          description={p.data.description}
-          date={p.data.date}
-          tags={p.data.tags}
-          category={getPostCategory(p.data.tags)}
-          headingLevel="h2"
-          variant={p.data.variant}
-          index={i}
-          tilt={1.5}
-        />
       ))}
     </div>
-  </section>
+    <p class="sr-only" aria-live="polite">顯示 <span data-filter-count>{posts.length}</span> 篇文章</p>
+  </header>
+
+  <div class="list">
+    {posts.map((post) => (
+      <PostRow post={post} category={getPostCategory(post.data.tags)} headingLevel="h2" />
+    ))}
+  </div>
 </BaseLayout>
 
 <style>
-  .blog-head {
-    max-width: 1100px;
-    margin: 3rem auto 4rem;
-    padding: 0 1.5rem;
+  .head,
+  .list {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
   }
-  .head-inner {
-    border-bottom: 4px solid var(--ink);
-    padding-bottom: 2rem;
-  }
-  .category-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-  .category-card {
-    min-width: 0;
-    padding: 0.8rem 0.85rem 0.9rem;
-    border: 3px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 4px 4px 0 var(--shadow-color);
-    text-align: left;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .category-card:hover {
-    transform: translate(-2px, -2px) rotate(-1deg);
-    box-shadow: 7px 7px 0 var(--shadow-color);
-  }
-  .category-card:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--shadow-color);
-  }
-  .category-card:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 4px;
-  }
-  .category-card.is-active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--shadow-color);
-  }
-  .category-all { background: var(--paper); }
-  .category-pink { background: var(--accent-pink); color: var(--text-on-pink); border-color: var(--ink); }
-  .category-yellow { background: var(--accent-yellow); color: var(--text-on-yellow); border-color: var(--ink); }
-  .category-lime { background: var(--accent-lime); color: var(--text-on-lime); border-color: var(--ink); }
-  .category-violet { background: var(--accent-violet); color: var(--text-on-violet); border-color: var(--ink); }
-  .category-top {
+  .head {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: end;
     justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    margin-bottom: 0.65rem;
+    gap: 2rem;
+    padding-block: clamp(3rem, 9vh, 6rem) 2.4rem;
   }
-  .category-mark { font-weight: 900; }
-  .category-label {
-    display: block;
+  .big-title {
     font-family: var(--font-display);
-    font-size: 1.05rem;
     font-weight: 900;
-    line-height: 1.2;
+    font-size: clamp(3.4rem, 11vw, 8.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
   }
-  .category-description {
-    display: block;
-    margin-top: 0.3rem;
-    font-size: 0.72rem;
-    line-height: 1.35;
-    opacity: 0.78;
+  .big-title span { display: block; }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
   }
-
-  .posts-section {
-    max-width: 1100px;
-    margin: 0 auto 6rem;
-    padding: 0 1.5rem;
+  .filters button {
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 3px solid transparent;
+    background: none;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
-  .posts-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.8rem;
+  .filters button span {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.65;
   }
-  .filter-status {
-    margin-bottom: 1.5rem;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
+  .filters button:hover { border-color: var(--ink); }
+  .filters button.is-active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
   }
+  .list { padding-bottom: 7rem; }
 
   @media (max-width: 720px) {
-    .blog-head { margin-top: 2rem; }
-    .category-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .category-card:first-child { grid-column: 1 / -1; }
-    .posts-list { grid-template-columns: 1fr; }
+    .filters { margin-inline: -0.9rem; }
+    .list { padding-bottom: 4.5rem; }
   }
 </style>
