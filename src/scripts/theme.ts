@@ -38,6 +38,8 @@ export function initTheme() {
   apply(preferred());
 }
 
+let themeChange: ViewTransition | null = null;
+
 export function toggleTheme(originX?: number, originY?: number): Theme {
   const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
 
@@ -49,6 +51,21 @@ export function toggleTheme(originX?: number, originY?: number): Theme {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     apply(next);
+    return next;
+  }
+
+  const root = document.documentElement;
+  if (typeof document.startViewTransition === "function") {
+    root.style.setProperty("--vt-o", `${originX ?? 0}px ${originY ?? 0}px`);
+    root.classList.add("vt-theme");
+    const transition = document.startViewTransition(() => apply(next));
+    themeChange = transition;
+    // Skipped by a second press or in a hidden tab; the theme changes anyway.
+    transition.ready.catch(() => {});
+    // A second press cuts this one short and still needs the class.
+    void transition.finished.finally(() => {
+      if (themeChange === transition) root.classList.remove("vt-theme");
+    });
     return next;
   }
 

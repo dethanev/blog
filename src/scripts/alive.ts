@@ -1,5 +1,5 @@
-// Pointer-driven "alive" layer: light source, magnetic elements and glyph
-// push physics on big titles. Vanilla rAF + CSS vars so it runs as soon as
+// Pointer-driven "alive" layer: light source and glyph push physics on big
+// titles. Vanilla rAF + CSS vars so it runs as soon as
 // the page loads without pulling GSAP in early. One loop, which sleeps once
 // every spring has settled and the pointer is still.
 
@@ -168,25 +168,6 @@ function initPointerLayer() {
   });
   groups.forEach((g) => io.observe(g.el));
 
-  // Magnetic targets: only elements under or just left by the pointer are
-  // simulated, so the loop never measures the whole page.
-  const magnets = new Map<HTMLElement, { s: Spring; hot: boolean }>();
-
-  const onOver = (e: PointerEvent) => {
-    const target = e.target as Element | null;
-    if (!target) return;
-    const el = target.closest<HTMLElement>("[data-sticker]");
-    magnets.forEach((m, node) => {
-      if (node !== el) m.hot = false;
-    });
-    if (el) {
-      const m = magnets.get(el) ?? { s: spring(), hot: true };
-      m.hot = true;
-      magnets.set(el, m);
-    }
-    wake();
-  };
-
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     px = e.clientX;
@@ -198,7 +179,6 @@ function initPointerLayer() {
 
   const onLeave = () => {
     pointerInside = false;
-    magnets.forEach((m) => (m.hot = false));
     wake();
   };
 
@@ -207,8 +187,6 @@ function initPointerLayer() {
     let moving = now - lastMove < 120;
 
     // Read every rect first, then write: keeps it to one layout per frame.
-    const rects = new Map<HTMLElement, DOMRect>();
-    if (pointerInside) magnets.forEach((m, el) => m.hot && rects.set(el, el.getBoundingClientRect()));
     const boxes = new Map<PushGroup, DOMRect>();
     for (const g of groups) {
       if (!g.visible) continue;
@@ -231,30 +209,6 @@ function initPointerLayer() {
     } else if (varCache.get(root)?.get("--sx") !== tlx.toFixed(1) || varCache.get(root)?.get("--sy") !== tly.toFixed(1)) {
       moving = true;
     }
-
-    // Magnets.
-    magnets.forEach((m, el) => {
-      let tx = 0;
-      let ty = 0;
-      let tr = 0;
-      const rect = rects.get(el);
-      if (m.hot && rect) {
-        const dx = px - (rect.left + rect.width / 2);
-        const dy = py - (rect.top + rect.height / 2);
-        tx = Math.max(-12, Math.min(12, dx * 0.22));
-        ty = Math.max(-12, Math.min(12, dy * 0.22));
-        tr = (dx / rect.width) * 6;
-      }
-      const live = step(m.s, tx, ty, tr, 0.16, 0.7);
-      el.style.translate = `${m.s.x.toFixed(2)}px ${m.s.y.toFixed(2)}px`;
-      el.style.rotate = `${m.s.r.toFixed(2)}deg`;
-      if (live) moving = true;
-      else if (!m.hot) {
-        el.style.translate = "";
-        el.style.rotate = "";
-        magnets.delete(el);
-      }
-    });
 
     // Glyph push: letters near the pointer get shoved aside and wobble back.
     boxes.forEach((box, g) => {
@@ -327,7 +281,6 @@ function initPointerLayer() {
   };
 
   window.addEventListener("pointermove", onMove, { passive: true });
-  document.addEventListener("pointerover", onOver, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
   // Titles scroll under a still pointer.
   window.addEventListener("scroll", wake, { passive: true });

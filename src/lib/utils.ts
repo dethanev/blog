@@ -16,22 +16,14 @@ export function formatDate(d: Date): string {
   return `${yyyy}.${mm}.${dd}`;
 }
 
+/** The colour a post wears on the shelf, in lists and on its own page. */
+export function postAccent(variant: CollectionEntry<"posts">["data"]["variant"]): string {
+  return variant === "paper" ? "cyan" : variant;
+}
+
 export function readingTime(text: string): number {
   const cjk = (text.match(/[一-鿿]/g) ?? []).length;
   const words = text.split(/\s+/).filter((w) => /[a-zA-Z0-9]/.test(w)).length;
   const minutes = Math.max(1, Math.round(cjk / 400 + words / 220));
   return minutes;
-}
-
-export function hashString(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-  return h;
-}
-
-// Shared view-transition-name for a post's card title and its page h1.
-// Slugs may be non-ASCII, so a hash keeps names unique after sanitising.
-export function postTransitionName(postId: string): string {
-  const ascii = postId.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
-  return `post-${ascii}-${Math.abs(hashString(postId)).toString(36)}`;
 }

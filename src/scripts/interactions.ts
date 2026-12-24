@@ -1,5 +1,4 @@
 import { initThemeToggle } from "./theme";
-import { initViewCounters } from "./views";
 
 const CONFETTI_COLORS = ["#ff5c8a", "#fcec52", "#b8e14a", "#7b61ff", "#2de2e6"];
 
@@ -103,35 +102,6 @@ function initReadingProgress() {
   updateState();
 }
 
-function initStickers() {
-  document.querySelectorAll<HTMLElement>("[data-sticker]").forEach((el) => {
-    if (el.dataset.stickerBound === "1") return;
-    el.dataset.stickerBound = "1";
-
-    el.addEventListener("click", () => {
-      void (async () => {
-        const { gsap } = await loadMotionLibs();
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        gsap.fromTo(
-          el,
-          { rotate: 0 },
-          {
-            keyframes: [
-              { rotate: -18, duration: 0.08 },
-              { rotate: 14, duration: 0.08 },
-              { rotate: -8, duration: 0.08 },
-              { rotate: 0, duration: 0.12 },
-            ],
-          }
-        );
-        await spawnConfetti(cx, cy, 8);
-      })();
-    });
-  });
-}
-
 function initClap() {
   const storageKey = "dethanev:claps:v1";
   const readClaps = (): Record<string, number> => {
@@ -184,70 +154,6 @@ function initClap() {
 
       })();
     });
-  });
-}
-
-function initLogoEgg() {
-  const logo = document.querySelector<HTMLElement>("[data-logo]");
-  if (!logo) return;
-  if (logo.dataset.logoEggBound === "1") return;
-  logo.dataset.logoEggBound = "1";
-  let taps = 0;
-  let tapTimer: number | null = null;
-  logo.addEventListener("click", (e) => {
-    taps++;
-    if (tapTimer) window.clearTimeout(tapTimer);
-    tapTimer = window.setTimeout(() => {
-      taps = 0;
-    }, 1500);
-
-    if (taps >= 5) {
-      e.preventDefault();
-      void (async () => {
-        const { gsap } = await loadMotionLibs();
-        taps = 0;
-        const stickers = document.querySelectorAll<HTMLElement>("[data-sticker]");
-        stickers.forEach((el) => {
-          const dx = (Math.random() - 0.5) * 80;
-          const dy = (Math.random() - 0.5) * 60;
-          const rot = (Math.random() - 0.5) * 90;
-          gsap.to(el, {
-            x: dx,
-            y: dy,
-            rotate: rot,
-            duration: 0.6,
-            ease: "elastic.out(1, 0.5)",
-            yoyo: true,
-            repeat: 1,
-          });
-        });
-
-        const banner = document.createElement("div");
-        banner.textContent = "✦  YOU FOUND IT  ✦";
-        banner.style.cssText = `
-          position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-4deg);
-          font-family: var(--font-display, system-ui); font-weight: 900; font-size: 2rem;
-          background: var(--accent-pink, #ff5c8a);
-          color: var(--text-on-pink, #180b10);
-          border: 4px solid var(--ink, #000);
-          padding: 14px 28px;
-          box-shadow: 8px 8px 0 0 var(--shadow-color, #0a0a0f);
-          pointer-events: none; z-index: 9999;
-        `;
-        document.body.appendChild(banner);
-        gsap.fromTo(
-          banner,
-          { scale: 0.3, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }
-        );
-        gsap.to(banner, {
-          opacity: 0,
-          duration: 0.4,
-          delay: 1.6,
-          onComplete: () => banner.remove(),
-        });
-      })();
-    }
   });
 }
 
@@ -386,13 +292,10 @@ function initCodeCopy() {
 }
 
 export function initInteractions() {
-  initViewCounters();
   initScrollProgress();
   initReadingProgress();
-  initStickers();
   initThemeToggle();
   initClap();
-  initLogoEgg();
   initBackToTop();
   initTagFilter();
   initCodeCopy();

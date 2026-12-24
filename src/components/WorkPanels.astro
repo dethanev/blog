@@ -2,6 +2,8 @@
 import { Image } from "astro:assets";
 import { getProjectPostHrefs, type Project } from "~/data/projects";
 
+// Projects as sliding doors: one is open, the others wait beside it as a strip
+// with their name. Only transforms move. Without JS they simply stack.
 interface Props {
   items: Project[];
 }
@@ -13,155 +15,201 @@ const palette = (color: Project["color"]) =>
     : `--panel:var(--accent-${color});--on-panel:var(--text-on-${color})`;
 ---
 
-<div class="panels">
-  {items.map((project) => (
-    <article class="panel" style={palette(project.color)}>
-      <div class:list={["panel-inner", { "has-shot": project.image }]}>
-        <div class="copy">
-          <h3 class="name">{project.name}</h3>
-          <p class="desc">{project.description}</p>
-          <p class="stack">{project.stack.join("、")}</p>
-          <div class="links">
-            {project.siteUrl && (
-              <a href={project.siteUrl} target="_blank" rel="noopener">開啟 {project.name}</a>
-            )}
-            {postHrefs.has(project.id) && (
-              <a href={postHrefs.get(project.id)} aria-label={`閱讀 ${project.name} 相關文章`}>看開發故事</a>
-            )}
-          </div>
-        </div>
-        {project.image && (
-          <div class="shot">
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              width={720}
-              height={1440}
-              fit="cover"
-              position={project.image.side}
-              format="webp"
-              quality={85}
-              loading="lazy"
-              style={project.image.zoom && `scale:${project.image.zoom.scale};transform-origin:${project.image.zoom.origin}`}
-            />
-          </div>
+<div class="panels" data-works style={`--n:${items.length}`}>
+  {items.map((project, i) => (
+    <article class:list={["panel", i === 0 ? "is-open" : "is-after"]} style={`${palette(project.color)};--i:${i}`} data-work>
+      <p class="tab" aria-hidden="true" data-mascot-avoid>{project.name}</p>
+      <div class="copy" data-mascot-avoid>
+        <h3 class="name">{project.name}</h3>
+        <p class="desc">{project.description}</p>
+        <p class="stack">{project.stack.join("、")}</p>
+        {postHrefs.has(project.id) && (
+          <a href={postHrefs.get(project.id)} aria-label={`閱讀 ${project.name} 相關文章`}>看開發故事</a>
         )}
+      </div>
+      <div class="phone">
+        <Image src={project.screen.src} alt={project.screen.alt} width={640} format="webp" quality={85} loading="lazy" />
       </div>
     </article>
   ))}
 </div>
 
+<script>
+  const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-works] [data-work]"));
+  // Closed doors hide their screenshot, so the browser would fetch it too late.
+  const works = document.querySelector("[data-works]");
+  if (works) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        works.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+      },
+      { rootMargin: "800px" },
+    );
+    near.observe(works);
+  }
+  const open = (index: number) =>
+    panels.forEach((panel, i) => {
+      panel.classList.toggle("is-open", i === index);
+      panel.classList.toggle("is-after", i > index);
+    });
+  panels.forEach((panel, i) => {
+    // Not pointerenter: a door sliding under a still pointer must not open itself.
+    panel.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse" && !panel.classList.contains("is-open")) open(i);
+    });
+    panel.addEventListener("click", () => open(i));
+    panel.addEventListener("focusin", () => open(i));
+  });
+</script>
+
 <style>
-  /* Every panel sticks to the top, so the next one slides over it. */
   .panel {
-    position: sticky;
-    top: 0;
+    position: relative;
     display: grid;
-    height: 100svh;
-    min-height: 34rem;
+    gap: 2rem;
     box-sizing: border-box;
-    padding: calc(var(--nav-space) + 1rem) 1.5rem 0;
-    overflow: hidden;
+    padding: 2rem 1.5rem 0;
+    overflow: clip; /* not hidden: focus inside a closed door must not scroll it */
     border-top: 4px solid var(--ink);
     background: var(--panel);
     color: var(--on-panel);
   }
-  .panel-inner {
-    display: grid;
-    align-items: center;
-    width: 100%;
-    max-width: 1200px;
-    min-height: 0;
-    margin-inline: auto;
-  }
-  .panel-inner.has-shot {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4rem;
-  }
-  .copy { padding-bottom: 3rem; }
+  .tab { display: none; }
   .name {
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.1rem;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(2.4rem, 6.6vw, 6rem);
+    font-size: clamp(2.2rem, 5.6vw, 5rem);
     line-height: 1;
     letter-spacing: -0.045em;
   }
   .desc {
-    max-width: 34rem;
-    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    max-width: 32rem;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
     line-height: 1.7;
   }
   .stack {
-    margin-top: 0.9rem;
+    margin-top: 0.7rem;
     font-weight: 700;
   }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 1.8rem;
-  }
-  .links a {
+  .copy a {
+    display: inline-block;
+    margin-top: 1.5rem;
     padding: 0.75rem 1.3rem;
-    border: 3px solid var(--ink);
-    background: var(--ink);
-    color: var(--bg);
+    border: 3px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-bg);
     font-family: var(--font-display);
     font-weight: 800;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .links a:hover {
-    background: var(--paper);
-    color: var(--ink);
+  .copy a:hover {
+    background: var(--color-bg);
+    color: var(--color-ink);
   }
-  .shot {
-    align-self: end;
-    height: calc(100% - 1rem);
-    aspect-ratio: 1 / 2;
-    max-height: 46rem;
+  .phone {
+    width: min(15rem, 62vw);
+    margin: 0 auto -9rem;
     box-sizing: border-box;
-    border: 4px solid var(--ink);
-    border-bottom: 0;
+    padding: 0.55rem;
+    border: 3px solid #8f8b84;
+    outline: 3px solid var(--color-ink);
+    border-radius: 2.7rem;
     background: var(--color-ink);
-    box-shadow: calc(10px * var(--sx)) 0 0 0 var(--shadow-color);
-    overflow: hidden;
-    transition: translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    translate: 0 1.5rem;
   }
-  .panel:hover .shot { translate: 0 0.25rem; }
-  .shot :global(img) {
+  .phone :global(img) {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
+    height: auto;
+    border-radius: 2rem;
   }
 
-  /* Leaves the corner to the mascot until the margins are wide enough for it. */
-  @media (min-width: 721px) and (max-width: 1440px) {
-    .panel-inner.has-shot { padding-right: 6.5rem; box-sizing: border-box; }
+  /* data-theme is set by the head script, so the doors need JS. */
+  :global(html[data-theme]) .panels {
+    --tab: 4.2rem;
+    --open: 33rem;
+    position: relative;
+    height: calc(var(--open) + (var(--n) - 1) * var(--tab));
+    overflow: clip; /* not hidden: focus inside a closed door must not scroll it */
+    border-top: 4px solid var(--ink);
   }
-  @media (max-width: 720px) {
-    .panel-inner.has-shot {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
-      gap: 1.6rem;
+  :global(html[data-theme]) .panel {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--open);
+    border-top: 0;
+    transform: translateY(calc(var(--i) * var(--tab)));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(html[data-theme]) .panel:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--ink);
+  }
+  :global(html[data-theme]) .panel.is-after { transform: translateY(calc(var(--i) * var(--tab) + var(--open) - var(--tab))); }
+  :global(html[data-theme]) .panel:not(.is-open) { cursor: pointer; }
+  :global(html[data-theme]) .tab {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: var(--tab);
+    padding-inline: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    transition: opacity 0.2s ease;
+  }
+  :global(html[data-theme]) .is-open .tab { opacity: 0; }
+  :global(html[data-theme]) .copy { transition: opacity 0.25s ease; }
+  :global(html[data-theme]) .panel:not(.is-open) .copy { opacity: 0; pointer-events: none; }
+  :global(html[data-theme]) .phone {
+    transform: translateY(24%);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(html[data-theme]) .is-open .phone { transform: none; }
+
+  @media (min-width: 900px) {
+    :global(html[data-theme]) .panels {
+      --tab: clamp(4.5rem, 7vw, 7.5rem);
+      height: clamp(27rem, 100svh - var(--nav-space) - 3rem, 44rem);
     }
-    .copy { padding-bottom: 0; }
-    .name { font-size: clamp(2.2rem, 11.5vw, 4rem); margin-bottom: 1rem; }
-    .links { margin-top: 1.2rem; }
-    .shot {
-      justify-self: center;
-      align-self: start;
-      width: min(15rem, 62vw);
+    :global(html[data-theme]) .panel {
+      inset: 0 auto 0 0;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 3rem;
+      width: calc(100% - (var(--n) - 1) * var(--tab));
       height: auto;
-      max-height: none;
+      padding: 0 clamp(2rem, 6vw, 7rem) 0 max(1.5rem, calc((100vw - 1200px) / 2 + 1.5rem - var(--i) * var(--tab)));
+      transform: translateX(calc(var(--i) * var(--tab)));
     }
-  }
-  /* A panel taller than the screen would hide its end if it stuck. */
-  @media (prefers-reduced-motion: reduce), (max-height: 34rem) {
-    .panel { position: relative; }
+    :global(html[data-theme]) .panel:not(:first-child) { padding-left: clamp(2rem, 4vw, 4rem); }
+    :global(html[data-theme]) .panel:not(:first-child)::before {
+      inset: 0 auto 0 0;
+      width: 4px;
+      height: auto;
+    }
+    :global(html[data-theme]) .panel.is-after { transform: translateX(calc(var(--i) * var(--tab) + 100% - var(--tab))); }
+    :global(html[data-theme]) .tab {
+      inset: 0 auto 0 0;
+      width: var(--tab);
+      height: auto;
+      padding: 1.8rem 0;
+      font-size: clamp(1.7rem, 3vw, 3rem);
+      writing-mode: vertical-rl;
+    }
+    .phone {
+      align-self: start;
+      width: clamp(15rem, 23vw, 20rem);
+      margin: 3.2rem 0 -20rem;
+    }
   }
 </style>

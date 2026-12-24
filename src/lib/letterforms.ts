@@ -106,11 +106,16 @@ function layout(columns: number, h: number): NameLayout {
   };
 }
 
+/** Air around the footer name for the depth of its blocks. */
+export const NAME_ROOM = 36;
+
 export const NAME_LAYOUTS = {
   /** One line, for landscape screens. */
   row: layout(8, 245),
   /** Two letters per line, for portrait screens. */
   stack: layout(2, 96),
+  /** One low line that closes every page. */
+  footer: layout(8, 170),
 };
 
 export function toPathData({ glyphs }: NameLayout): string {

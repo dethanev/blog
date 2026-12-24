@@ -134,7 +134,7 @@ export function initMascot() {
   // Step aside whenever reading text sits under the robot (phones, narrow
   // windows). Offsets ignore its own slide transform, so this measures where
   // it would be, not where it currently is.
-  const TEXT = "p, li, dd, dt, blockquote, pre, td, h2, h3, [data-mascot-avoid]";
+  const TEXT = "p, li, dd, dt, blockquote, pre, td, time, h2, h3, [data-mascot-avoid]";
   let awayTicking = false;
   const updateAway = () => {
     if (awayTicking) return;

@@ -8,7 +8,7 @@ import { sortPostsNewestFirst } from "~/lib/utils";
 import { projects } from "~/data/projects";
 
 const posts = sortPostsNewestFirst(await getCollection("posts", ({ data }) => !data.draft)).slice(0, 5);
-const works = projects.filter((p) => p.image);
+const works = projects.filter((p) => p.id !== "blog");
 ---
 
 <BaseLayout showBackToTop={false}>

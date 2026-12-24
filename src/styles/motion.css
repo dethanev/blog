@@ -121,9 +121,28 @@ html.vt-burst::view-transition-old(root) {
   animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 
-/* Arriving through a view transition: the root already bounces in and the
-   post h1 morphs from its card, so skip entrances that would fight that. */
-html.vt-arrive .post-title .m-in,
+/* Theme switch: the page in its new colours opens from the button. Nothing keeps
+   a layer of its own, and no colour fades while the pictures are taken. */
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+html.vt-theme::view-transition-old(root) {
+  animation: none;
+}
+html.vt-theme::view-transition-new(root) {
+  animation: vt-burst 0.7s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+html.vt-theme :is(.nav-shell, .mascot-dock) {
+  view-transition-name: none !important;
+}
+html.vt-theme *,
+html.vt-theme ::before,
+html.vt-theme ::after {
+  transition: none !important;
+}
+
+/* Arriving through a view transition: the mascot is already there. */
 html.vt-arrive .mascot-dock {
   animation: none;
 }

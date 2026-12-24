@@ -1,10 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
 import { sortPostsNewestFirst } from "~/lib/utils";
-import driveworthImage from "~/assets/projects/driveworth.png";
-import hawkguardImage from "~/assets/projects/hawkguard.png";
-import linkpetImage from "~/assets/projects/linkpet-1.png";
-import tap2goImage from "~/assets/projects/tap2go.png";
 import blogScreen from "~/assets/projects/screens/blog.webp";
 import driveworthScreen from "~/assets/projects/screens/driveworth.webp";
 import hawkguardScreen from "~/assets/projects/screens/hawkguard.webp";
@@ -21,16 +17,8 @@ export interface Project {
   stack: string[];
   /** Live site of the project, opened in a new tab. */
   siteUrl?: string;
-  /** Bare 19.5:9 screen, status bar included, shown on the phone of the projects page. */
+  /** Bare 19.5:9 screen, status bar included, shown on the phones of the home and projects pages. */
   screen: { src: ImageMetadata; alt: string };
-  /** Portrait crop of the app; `side` is the part of the screenshot to keep. */
-  image?: {
-    src: ImageMetadata;
-    alt: string;
-    side: "left" | "top" | "right";
-    /** Closes in on the phone, past the simulator window around it. */
-    zoom?: { scale: number; origin: string };
-  };
 }
 
 export const projects: Project[] = [
@@ -42,7 +30,6 @@ export const projects: Project[] = [
     color: "pink",
     stack: ["SwiftUI", "ARKit", "RealityKit"],
     screen: { src: linkpetScreen, alt: "LinkPet 首頁：選擇角色與 2D 陪伴、AR 空間模式" },
-    image: { src: linkpetImage, alt: "LinkPet 首頁：選擇角色與 2D 陪伴、AR 空間模式", side: "top" },
   },
   {
     id: "driveworth",
@@ -52,7 +39,6 @@ export const projects: Project[] = [
     color: "violet",
     stack: ["Flutter", "Data Model"],
     screen: { src: driveworthScreen, alt: "DriveWorth 的 TCO 總擁有成本分析畫面" },
-    image: { src: driveworthImage, alt: "DriveWorth 的 TCO 總擁有成本分析畫面", side: "right", zoom: { scale: 1.17, origin: "35% 51%" } },
   },
   {
     id: "hawkguard",
@@ -62,7 +48,6 @@ export const projects: Project[] = [
     color: "paper",
     stack: ["Flutter"],
     screen: { src: hawkguardScreen, alt: "HawkGuard 首頁：電話、網址、文字、圖片四種快速分析" },
-    image: { src: hawkguardImage, alt: "HawkGuard 首頁：電話、網址、文字、圖片四種快速分析", side: "right", zoom: { scale: 1.226, origin: "28% 50%" } },
   },
   {
     id: "tap2go",
@@ -72,7 +57,6 @@ export const projects: Project[] = [
     color: "yellow",
     stack: ["Flutter", "Dart"],
     screen: { src: tap2goScreen, alt: "Tap2Go 首頁：紫色 App Bar 與底部導覽列" },
-    image: { src: tap2goImage, alt: "Tap2Go 首頁：紫色 App Bar 與底部導覽列", side: "left", zoom: { scale: 1.246, origin: "81% 40%" } },
   },
   {
     id: "blog",

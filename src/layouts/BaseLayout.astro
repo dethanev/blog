@@ -183,14 +183,7 @@ const fontFaceCSS = `
           root.classList.add("m-ready");
         }
 
-        // Only the card being opened (or returned to) shares a name with the
-        // post h1; naming every card would leave stray titles mid-transition.
-        function nameCard(link) {
-          var title = link && link.querySelector("[data-vt-name]");
-          if (title) title.style.viewTransitionName = title.getAttribute("data-vt-name");
-        }
         document.addEventListener("click", function (e) {
-          nameCard(e.target instanceof Element ? e.target.closest(".post-row a") : null);
           // Keyboard activation reports 0,0; new tabs and same-page anchors never transition.
           var link = e.target instanceof Element ? e.target.closest("a[href]") : null;
           if (!link || e.detail === 0 || link.target === "_blank" || link.getAttribute("href").charAt(0) === "#") return;
@@ -210,11 +203,6 @@ const fontFaceCSS = `
               e.viewTransition.finished.finally(function () { root.classList.remove("vt-burst"); });
             }
           } catch (err) {}
-          var nav = window["navigation"];
-          var from = nav && nav.activation && nav.activation.from;
-          if (!from || !from.url) return;
-          var path = new URL(from.url).pathname;
-          nameCard(document.querySelector('.post-row a[href="' + path + '"]'));
         });
       })();
     </script>

@@ -1,10 +1,8 @@
-import { drawLetter, type Point } from "~/lib/letterforms";
+import { blend, clamp, createView, drawLayer, drawScrew, LAYERS, mix, outer, readPaint, screws, smooth, THICK } from "./dblock";
 
 // About page: the D as an exploded view from a workshop manual. Scrolling takes
 // out the screws, lifts the four layers apart, stops at each one and puts the
-// block back together. Parallel projection on a 2D canvas, drawn bottom to top.
-//
-// The letter lies flat: x and y are its own plane, z points up.
+// block back together. Drawn from the bottom layer to the top one.
 
 type Pose = {
   yaw: number; // degrees around z
@@ -16,17 +14,6 @@ type Pose = {
   drain: number; // how far the other layers lose their colour
   screws: number; // 0 screwed in, 1 all the way out
 };
-
-const LAYERS = 4;
-const THICK = 15;
-const SCREWS: Point[] = [[15.5, 11.5], [15.5, 84.5], [76, 12], [76, 84]];
-const WIDE = 100;
-const HIGH = 96;
-const letter = drawLetter("D", HIGH, 22);
-const centred = (ring: Point[]) => ring.map(([x, y]): Point => [x - WIDE / 2, y - HIGH / 2]);
-const outer = centred(letter.outer);
-const hole = centred(letter.hole!);
-const screws = centred(SCREWS);
 
 const whole: Pose = { yaw: -24, tilt: 56, gap: 0, room: 0, zoom: 1, focus: 1.5, drain: 0, screws: 0 };
 const apart: Pose = { yaw: -38, tilt: 33, gap: 26, room: 0, zoom: 0.65, focus: 1.22, drain: 0, screws: 1 };
@@ -46,21 +33,6 @@ const poses: Pose[] = [
   { ...whole, yaw: whole.yaw - 360 },
 ];
 
-const clamp = (v: number, from: number, to: number) => Math.min(to, Math.max(from, v));
-const smooth = (from: number, to: number, v: number) => {
-  const t = clamp((v - from) / (to - from), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-type Rgb = [number, number, number];
-const parse = (hex: string): Rgb => {
-  const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join("") : hex.slice(1);
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
-};
-const blend = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => mix(v, b[i], t)) as Rgb;
-const css = (c: Rgb) => `rgb(${c.map(Math.round).join()})`;
-
 export function initExploded() {
   const track = document.querySelector<HTMLElement>("[data-parts-track]");
   const canvas = track?.querySelector<HTMLCanvasElement>("[data-parts-canvas]");
@@ -73,25 +45,13 @@ export function initExploded() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let size = { w: 0, h: 0, x: 0, y: 0, bottom: 0, unit: 1, copyEnd: 0, wide: true };
-  let paint = { layers: [] as Rgb[], ink: [0, 0, 0] as Rgb, bg: [0, 0, 0] as Rgb, line: "", metal: [0, 0, 0] as Rgb };
+  let paint = readPaint(track);
   let progress = 0;
   let onScreen = true;
   let raf = 0;
   let before = 0;
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const spin = { angle: 0, held: false, x: 0 };
-
-  function readColors() {
-    const style = getComputedStyle(track!);
-    const get = (name: string) => parse(style.getPropertyValue(name).trim());
-    paint = {
-      layers: ["--accent-pink", "--accent-yellow", "--accent-cyan", "--accent-violet"].map(get),
-      ink: get("--color-ink"),
-      bg: get("--bg"),
-      line: css(get("--ink")),
-      metal: [214, 210, 202],
-    };
-  }
 
   function scrolled() {
     const box = track!.getBoundingClientRect();
@@ -108,9 +68,6 @@ export function initExploded() {
     const b = poses[from + 1];
     const at = (key: keyof Pose) => mix(a[key], b[key], t);
 
-    const yaw = ((at("yaw") + look.x * 9 + spin.angle) * Math.PI) / 180;
-    const tilt = ((at("tilt") - look.y * 5) * Math.PI) / 180;
-    const [cos, sin, down, up] = [Math.cos(yaw), Math.sin(yaw), Math.sin(tilt), Math.cos(tilt)];
     const unit = size.unit * at("zoom") * (size.wide ? 1 : mix(1, 0.82, at("drain")));
     const gap = at("gap");
     const focus = at("focus");
@@ -131,15 +88,12 @@ export function initExploded() {
     const eyeZ = whereZ(focus);
 
     // With the words below the block, its lowest corner stays above them.
-    const lowest = (Math.max(...outer.map(([x, y]) => x * sin + y * cos)) * down + eyeZ * up) * unit;
-    const midY = size.wide ? size.y : Math.min(size.y, size.bottom - lowest);
-
-    const px = (x: number, y: number) => size.x + (x * cos - y * sin) * unit;
-    const py = (x: number, y: number, h: number) => midY + ((x * sin + y * cos) * down - (h - eyeZ) * up) * unit;
-    const trace = (ring: Point[], h: number) => {
-      ring.forEach(([x, y], i) => (i ? c.lineTo(px(x, y), py(x, y, h)) : c.moveTo(px(x, y), py(x, y, h))));
-      c.closePath();
-    };
+    const place = (x: number, y: number) =>
+      createView(at("yaw") + look.x * 9 + spin.angle, at("tilt") - look.y * 5, unit, x, y, eyeZ);
+    const flat = place(0, 0);
+    const lowest = Math.max(...outer.map(([x, y]) => flat.py(x, y, 0)));
+    const view = place(size.x, size.wide ? size.y : Math.min(size.y, size.bottom - lowest));
+    const { cos, sin, px, py } = view;
 
     c.clearRect(0, 0, size.w, size.h);
     c.lineJoin = c.lineCap = "round";
@@ -152,78 +106,14 @@ export function initExploded() {
       const low = floor[i];
       const high = low + THICK;
 
-      // Sides: only the pieces turned towards the viewer, the hole's first.
-      const sides = (ring: Point[], sign: number) => {
-        const n = ring.length;
-        const seen = ring.map(([x, y], k) => {
-          const [nx, ny] = ring[(k + 1) % n];
-          // Rings run clockwise on screen, so (dy, -dx) points outwards.
-          const [ox, oy] = [(ny - y) * sign, (x - nx) * sign];
-          const length = Math.hypot(ox, oy) || 1;
-          return { front: (ox * sin + oy * cos) / length, side: (ox * cos - oy * sin) / length };
-        });
-        ring.forEach(([x, y], k) => {
-          if (seen[k].front <= 0) return;
-          const [nx, ny] = ring[(k + 1) % n];
-          c.fillStyle = c.strokeStyle = css(blend(face, ink, 0.2 + 0.16 * (1 + seen[k].side) + (sign < 0 ? 0.1 : 0)));
-          c.lineWidth = 1;
-          c.beginPath();
-          c.moveTo(px(x, y), py(x, y, high));
-          c.lineTo(px(nx, ny), py(nx, ny, high));
-          c.lineTo(px(nx, ny), py(nx, ny, low));
-          c.lineTo(px(x, y), py(x, y, low));
-          c.closePath();
-          c.fill();
-          c.stroke();
-        });
-        c.strokeStyle = css(ink);
-        c.lineWidth = stroke;
-        c.beginPath();
-        ring.forEach(([x, y], k) => {
-          const prev = seen[(k + n - 1) % n];
-          const [nx, ny] = ring[(k + 1) % n];
-          if (seen[k].front > 0) {
-            c.moveTo(px(x, y), py(x, y, low));
-            c.lineTo(px(nx, ny), py(nx, ny, low));
-          }
-          // Upright edges: where the outline turns away, and on hard corners.
-          const turn = Math.abs(prev.front - seen[k].front) + Math.abs(prev.side - seen[k].side);
-          if (prev.front > 0 !== seen[k].front > 0 || (seen[k].front > 0 && turn > 0.7)) {
-            c.moveTo(px(x, y), py(x, y, low));
-            c.lineTo(px(x, y), py(x, y, high));
-          }
-        });
-        c.stroke();
-      };
-      sides(hole, -1);
-      sides(outer, 1);
-
-      c.beginPath();
-      trace(outer, high);
-      trace(hole, high);
-      c.fillStyle = css(face);
-      c.fill("evenodd");
-      c.strokeStyle = css(ink);
-      c.lineWidth = stroke;
-      c.stroke();
-
-      // Everything printed on the layer lies in its plane.
-      const show = smooth(4, 16, i ? gap : 99);
-      if (show > 0) {
-        c.save();
-        c.globalAlpha = show;
-        c.transform(cos * unit, sin * down * unit, -sin * unit, cos * down * unit, size.x, midY - (high - eyeZ) * up * unit);
-        c.translate(-WIDE / 2, -HIGH / 2);
-        c.fillStyle = c.strokeStyle = css(ink);
-        c.lineWidth = 1.5;
-        if (i || out) prints[i](c, css(blend(paint.bg, face, faded)), i ? 1 : out);
-        for (const [x, y] of SCREWS) {
-          c.beginPath();
-          c.arc(x, y, 3.4, 0, Math.PI * 2);
-          c.fill();
-        }
-        c.restore();
-      }
+      drawLayer(c, view, i, low, {
+        face,
+        ink,
+        light: blend(paint.bg, face, faded),
+        stroke,
+        show: smooth(4, 16, i ? gap : 99),
+        print: i ? 1 : out,
+      });
 
       // Assembly lines up to the next layer; the top ones carry the screws.
       const next = i ? floor[i - 1] : high + (gap + 16) * out;
@@ -251,51 +141,7 @@ export function initExploded() {
     const ink = blend(paint.ink, paint.bg, pale * 0.85);
     [...screws]
       .sort((p, q) => p[0] * sin + p[1] * cos - (q[0] * sin + q[1] * cos))
-      .forEach(([x, y]) => {
-        const base = top + rise;
-        const flat = down * unit;
-        const cx = px(x, y);
-        // A tube, given its radius and where it starts and ends.
-        const tube = (r: number, lo: number, hi: number, fill: Rgb) => {
-          c.beginPath();
-          c.ellipse(cx, py(x, y, lo), r * unit, r * flat, 0, 0, Math.PI);
-          c.lineTo(cx - r * unit, py(x, y, hi));
-          c.ellipse(cx, py(x, y, hi), r * unit, r * flat, 0, Math.PI, 0, true);
-          c.closePath();
-          c.fillStyle = css(fill);
-          c.fill();
-          c.stroke();
-        };
-        c.strokeStyle = css(ink);
-        c.lineWidth = stroke * 0.8;
-        const shaft = Math.min(12, rise);
-        if (shaft > 0.5) {
-          tube(2.3, base - shaft, base, blend(steel, ink, 0.25));
-          c.lineWidth = stroke * 0.5;
-          for (let h = base - shaft + 2; h < base - 1; h += 2.4) {
-            c.beginPath();
-            c.ellipse(cx, py(x, y, h), 2.3 * unit, 2.3 * flat, 0, 0, Math.PI);
-            c.stroke();
-          }
-          c.lineWidth = stroke * 0.8;
-        }
-        tube(5, base, base + 3.6, blend(steel, ink, 0.22));
-        c.beginPath();
-        c.ellipse(cx, py(x, y, base + 3.6), 5 * unit, 5 * flat, 0, 0, Math.PI * 2);
-        c.fillStyle = css(steel);
-        c.fill();
-        c.stroke();
-        // Hex socket.
-        c.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const angle = (k * Math.PI) / 3 - out * Math.PI * 3;
-          const [hx, hy] = [x + Math.cos(angle) * 2.5, y + Math.sin(angle) * 2.5];
-          c.lineTo(px(hx, hy), py(hx, hy, base + 3.6));
-        }
-        c.closePath();
-        c.fillStyle = css(ink);
-        c.fill();
-      });
+      .forEach((at) => drawScrew(c, view, at, top + rise, rise, out, { steel, ink, stroke }));
 
     // A leader line from the text to the layer it is about.
     const lead = Math.max(0, 1 - Math.abs(progress - Math.round(progress)) / 0.3);
@@ -426,7 +272,7 @@ export function initExploded() {
   });
 
   new MutationObserver(() => {
-    readColors();
+    paint = readPaint(track);
     draw();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   new ResizeObserver(measure).observe(track);
@@ -436,86 +282,6 @@ export function initExploded() {
     wake();
   }).observe(track);
 
-  readColors();
   progress = scrolled();
   measure();
-}
-
-// What is printed on each layer, in the letter's own 100 x 96 units.
-const prints: ((c: CanvasRenderingContext2D, light: string, open: number) => void)[] = [
-  // Front end: a browser window.
-  (c, light, open) => {
-    c.globalAlpha *= open;
-    box(c, 26, 7, 42, 9, light);
-    for (const y of [26, 41, 56]) box(c, 7, y, 17, 10, y === 41 ? c.strokeStyle : light);
-    box(c, 26, 80, 42, 9, light);
-    box(c, 76, 34, 15, 28, light);
-  },
-  // Back end: traces between chips.
-  (c, light) => {
-    c.beginPath();
-    for (const o of [-4, 0, 4]) {
-      c.moveTo(15.5 + o, 22);
-      c.lineTo(15.5 + o, 74);
-      c.moveTo(24, 11.5 + o * 0.8);
-      c.lineTo(67, 11.5 + o * 0.8);
-      c.moveTo(24, 84.5 + o * 0.8);
-      c.lineTo(67, 84.5 + o * 0.8);
-      c.moveTo(84.5 + o, 26);
-      c.lineTo(84.5 + o, 70);
-    }
-    c.stroke();
-    box(c, 7.5, 38, 16, 20, light);
-    box(c, 77, 38, 15, 20, light);
-    box(c, 39, 6, 14, 11, light);
-    box(c, 39, 79, 14, 11, light);
-  },
-  // Data: tables.
-  (c, light) => {
-    grid(c, 7, 24, 17, 48, 2, 8, light);
-    grid(c, 26, 5, 42, 13, 7, 2, light);
-    grid(c, 26, 78, 42, 13, 7, 2, light);
-    grid(c, 76, 30, 16, 36, 2, 6, light);
-  },
-  // Deployment: server racks with status lights.
-  (c, light) => {
-    for (let y = 24; y < 72; y += 8) rack(c, 7, y, 17, light);
-    for (let y = 30; y < 66; y += 8) rack(c, 76, y, 16, light);
-    for (const y of [5, 13, 77, 85]) rack(c, 27, y, 40, light);
-  },
-];
-
-function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, fill: string | CanvasGradient | CanvasPattern) {
-  c.beginPath();
-  c.roundRect(x, y, w, h, 1.6);
-  const ink = c.fillStyle;
-  c.fillStyle = fill;
-  c.fill();
-  c.fillStyle = ink;
-  c.stroke();
-}
-
-function grid(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, cols: number, rows: number, light: string) {
-  box(c, x, y, w, h, light);
-  c.beginPath();
-  for (let i = 1; i < cols; i++) {
-    c.moveTo(x + (w * i) / cols, y);
-    c.lineTo(x + (w * i) / cols, y + h);
-  }
-  for (let i = 1; i < rows; i++) {
-    c.moveTo(x, y + (h * i) / rows);
-    c.lineTo(x + w, y + (h * i) / rows);
-  }
-  c.stroke();
-}
-
-function rack(c: CanvasRenderingContext2D, x: number, y: number, w: number, light: string) {
-  box(c, x, y, w, 6, light);
-  c.beginPath();
-  c.arc(x + 3.4, y + 3, 1.2, 0, Math.PI * 2);
-  c.fill();
-  c.beginPath();
-  c.moveTo(x + 7.5, y + 3);
-  c.lineTo(x + w - 3, y + 3);
-  c.stroke();
 }

@@ -1,5 +1,5 @@
 ---
-import { formatDate, readingTime } from "~/lib/utils";
+import { formatDate, postAccent, readingTime } from "~/lib/utils";
 import type { CollectionEntry } from "astro:content";
 
 // Posts as solid books. Wide screens get a shelf of vertical spines, small ones
@@ -20,7 +20,7 @@ const books = Astro.props.posts.map(({ post, category }) => {
     category,
     spine: head.length > 3 ? head : title,
     minutes: readingTime(post.body ?? ""),
-    accent: variant === "paper" ? "cyan" : variant,
+    accent: postAccent(variant),
   };
 });
 ---
