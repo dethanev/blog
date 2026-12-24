@@ -8,18 +8,26 @@ import { sortPostsNewestFirst } from "~/lib/utils";
 import { projects } from "~/data/projects";
 
 const posts = sortPostsNewestFirst(await getCollection("posts", ({ data }) => !data.draft)).slice(0, 5);
+// Every line fills the same width. ~/scripts/hero.ts builds the tiles as blocks.
+const quote = ["做東西", "做壞東西", "然後把教訓留下來"];
 const works = projects.filter((p) => p.id !== "blog");
 ---
 
 <BaseLayout showBackToTop={false}>
   <Hero>
-    <p class="quote">做東西、做壞東西，<br />然後把教訓留下來。</p>
-    <div class="intro">
-      <p>
-        Hi，我是 Dethanev。私校資工系學生，成績維持在系排前 5%。
-        最近在做 Web 工具、學 Python 資料結構與演算法，也寫 App、折騰自架服務；這裡放 dev 筆記、專案紀錄，還有一些踩坑後才懂的事。
+    <div class="landing">
+      <p class="quote">
+        <span class="sr-only">做東西、做壞東西，然後把教訓留下來。</span>
+        {quote.map((line) => (
+          <span class="line" style={`--n:${line.length}`} aria-hidden="true">
+            {[...line].map((char) => <span data-tile={char === "壞" ? "loose" : ""}>{char}</span>)}
+          </span>
+        ))}
       </p>
-      <a href="/about/">更多關於我</a>
+      <div class="intro">
+        <p>Hi，我是 Dethanev。私校資工系學生，成績維持在系排前 5%。最近在做 Web 工具、學 Python 資料結構與演算法，也寫 App、折騰自架服務；這裡放 dev 筆記、專案紀錄，還有一些踩坑後才懂的事。</p>
+        <a href="/about/" data-mascot-avoid>更多關於我</a>
+      </div>
     </div>
   </Hero>
 
@@ -43,24 +51,62 @@ const works = projects.filter((p) => p.id !== "blog");
 </BaseLayout>
 
 <style>
+  .landing {
+    display: grid;
+    gap: clamp(1rem, 4svh, 2.6rem) clamp(1.8rem, 4.5vw, 4rem);
+  }
   .quote {
+    --gap: 0.8rem;
+    display: grid;
+    gap: var(--gap);
+    width: min(100%, var(--fit, 44svh));
+    margin: 0;
+    container-type: inline-size;
+  }
+  .line {
+    --tile: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n));
+    display: flex;
+    gap: var(--gap);
+  }
+  .line span {
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: var(--tile);
+    box-sizing: border-box;
+    border: 3px solid var(--color-ink);
+    background: var(--block-front);
+    box-shadow: 5px 5px 0 0 var(--block-side);
+    color: var(--color-ink);
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(1.6rem, min(7.4vw, 14svh), 6rem);
-    line-height: 1.16;
-    letter-spacing: -0.03em;
+    font-size: calc(var(--tile) * 0.7);
+    line-height: 1;
   }
+  :global(.is-live) .line span { visibility: hidden; }
   .intro {
     display: grid;
     justify-items: start;
+    align-content: end;
     gap: 1.6rem;
-    max-width: 38rem;
-    margin: clamp(1.6rem, 4vh, 3rem) 0 0 auto;
     font-size: clamp(1rem, 1.3vw, 1.15rem);
     line-height: 1.75;
   }
-  @media (max-height: 34rem) {
-    .intro { gap: 0.8rem; max-width: 46rem; margin-top: 0.8rem; line-height: 1.55; }
+  .intro p { max-width: 38rem; }
+  /* Side by side: the text ends on the same line as the last row of blocks. */
+  @media (min-aspect-ratio: 1/1) and (min-width: 600px) {
+    .landing {
+      grid-template-columns: min(60%, (100svh - var(--nav-space) - 5rem) * 1.36) minmax(0, 1fr);
+    }
+    .quote { width: 100%; }
+  }
+  @media (min-width: 600px) and (min-height: 50rem) {
+    .quote { --fit: 62svh; }
+  }
+  @media (max-width: 720px), (max-height: 34rem) {
+    .quote { --gap: 0.4rem; }
+    .line span { border-width: 2px; }
+    .intro { gap: 0.9rem; line-height: 1.6; }
   }
   .intro a {
     padding: 0.75rem 1.3rem;

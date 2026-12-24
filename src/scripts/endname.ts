@@ -44,7 +44,7 @@ export function initEndName() {
   function readColors() {
     const css = getComputedStyle(host!);
     const get = (name: string) => css.getPropertyValue(name).trim();
-    colors = { front: get("--accent-pink"), side: get("--accent-violet"), under: get("--accent-cyan"), ink: get("--color-ink") };
+    colors = { front: get("--block-front"), side: get("--block-side"), under: get("--block-under"), ink: get("--color-ink") };
   }
 
   /** The walls of `block` between two depths; 0 is the back, 1 a resting front. */

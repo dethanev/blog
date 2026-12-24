@@ -45,6 +45,10 @@
   --text-on-cyan: #071718;
   --text-on-blue: #07151c;
   --shadow-color: var(--color-ink);
+  /* Every solid block letter: its front, its sides, and its top and bottom. */
+  --block-front: var(--accent-pink);
+  --block-side: var(--accent-violet);
+  --block-under: #4a35bd;
   /* Light source: alive.ts moves --sx/--sy with the pointer so every hard
      shadow leans away from the cursor. Defaults keep the classic offset. */
   --sx: 1;
@@ -76,6 +80,7 @@
   --text-on-cyan: #07191a;
   --text-on-blue: #081720;
   --shadow-color: #75688e;
+  --block-under: #51449c;
   --focus-ring: #f5da57;
   --marker-strength: 64%;
 }

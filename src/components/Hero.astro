@@ -43,12 +43,9 @@ const names = Object.entries(NAME_LAYOUTS).map(([id, layout]) => ({
 
 <style>
   .hero {
-    --hero-line: var(--color-ink);
-    --hero-under: var(--color-ink);
     /* Slides under the nav so the scene fills the whole screen. */
     margin-top: calc(-1 * var(--nav-space));
   }
-  :global(html.dark) .hero { --hero-under: #3a3166; }
   .stage {
     position: relative;
   }
@@ -68,12 +65,12 @@ const names = Object.entries(NAME_LAYOUTS).map(([id, layout]) => ({
     overflow: visible;
   }
   .name-front {
-    fill: var(--accent-pink);
+    fill: var(--block-front);
     stroke: var(--color-ink);
     stroke-width: 2.4;
     stroke-linejoin: round;
   }
-  .name-shadow { fill: var(--shadow-color); }
+  .name-shadow { fill: var(--block-side); }
   @media (min-aspect-ratio: 1/1) {
     .name .name-row { display: block; }
   }
@@ -91,7 +88,7 @@ const names = Object.entries(NAME_LAYOUTS).map(([id, layout]) => ({
   }
   .beyond-inner {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1152px; /* the same edges as the sections below */
     margin-inline: auto;
   }
   @media (max-height: 34rem) {
@@ -102,7 +99,7 @@ const names = Object.entries(NAME_LAYOUTS).map(([id, layout]) => ({
 
   /* With motion allowed the stage sticks while the camera flies through it. */
   :global(html.m-ready) .hero {
-    height: 340svh;
+    height: 360svh;
   }
   :global(html.m-ready) .stage {
     position: sticky;
