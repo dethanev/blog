@@ -159,6 +159,7 @@ export function initMascot() {
       if (e.target instanceof Element && e.target.matches("[data-book]")) updateAway();
     });
   }
+  document.addEventListener("scene-settled", updateAway);
   updateAway();
 
   const prose = document.querySelector<HTMLElement>(".prose-body");

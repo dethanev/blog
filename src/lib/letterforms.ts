@@ -11,8 +11,7 @@ const W = 100;
 const GAP = 8;
 const STEM = 31;
 
-function arc(cx: number, cy: number, r: number, from: number, to: number): Point[] {
-  const steps = 8;
+function arc(cx: number, cy: number, r: number, from: number, to: number, steps: number): Point[] {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const a = from + ((to - from) * i) / steps;
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
@@ -20,22 +19,23 @@ function arc(cx: number, cy: number, r: number, from: number, to: number): Point
 }
 
 /** Rectangle whose right-hand corners are rounded: the outside and inside of a D. */
-function bowl(x0: number, y0: number, x1: number, y1: number, r: number): Point[] {
+function bowl(x0: number, y0: number, x1: number, y1: number, r: number, steps: number): Point[] {
   return [
     [x0, y0],
-    ...arc(x1 - r, y0 + r, r, -Math.PI / 2, 0),
-    ...arc(x1 - r, y1 - r, r, 0, Math.PI / 2),
+    ...arc(x1 - r, y0 + r, r, -Math.PI / 2, 0, steps),
+    ...arc(x1 - r, y1 - r, r, 0, Math.PI / 2, steps),
     [x0, y1],
   ];
 }
 
-function draw(letter: string, h: number): Glyph {
+/** `steps` is the number of straight pieces in a rounded corner. */
+export function drawLetter(letter: string, h: number, steps = 8): Glyph {
   const t = STEM;
   const b = Math.min(29, h * 0.24);
   const mid = h / 2;
   switch (letter) {
     case "D":
-      return { outer: bowl(0, 0, W, h, 38), hole: bowl(t, b, W - t, h - b, 12) };
+      return { outer: bowl(0, 0, W, h, 38, steps), hole: bowl(t, b, W - t, h - b, 12, steps) };
     case "E":
       return {
         outer: [
@@ -97,7 +97,7 @@ function layout(columns: number, h: number): NameLayout {
     width: columns * W + (columns - 1) * GAP,
     height: rows * h + (rows - 1) * GAP,
     glyphs: [...NAME].map((letter, i) => ({
-      ...draw(letter, h),
+      ...drawLetter(letter, h),
       x: (i % columns) * (W + GAP),
       y: Math.floor(i / columns) * (h + GAP),
       w: W,

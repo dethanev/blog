@@ -1,391 +1,135 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import Sticker from "~/components/Sticker.astro";
 import { formatDate } from "~/lib/utils";
 
 const updated = new Date("2026-11-05");
 
+// `board` is what the flaps spell: up to 4 characters for the title and up to
+// 16 for the text, of which narrow screens put each part on a line of 8.
 const items = [
-  { color: "pink", layout: "feature", status: "active", title: "主線任務", body: "做個人專案、學 Python 資料結構與演算法，同時把 Web 開發練得更扎實。學習中遇到的需求，就試著做成真的能用的工具。" },
-  { color: "yellow", layout: "normal", status: "learning", title: "正在學", body: "Python、資料結構與演算法。" },
-  { color: "lime", layout: "normal", status: "drafting", title: "最近在寫", body: "開發紀錄和技術文章，把當時怎麼判斷、怎麼修正寫清楚。" },
-  { color: "yellow", layout: "normal", status: "next", title: "下一步", body: "繼續完善作品集、累積實作經驗，再決定下一個值得做的工具。" },
+  { color: "pink", title: "主線任務", board: ["做成真的", "能用的工具"], body: "做個人專案、學 Python 資料結構與演算法，同時把 Web 開發練得更扎實。學習中遇到的需求，就試著做成真的能用的工具。" },
+  { color: "yellow", title: "正在學", board: ["Python ", "資料結構與演算法"], body: "Python、資料結構與演算法。邊學邊寫，整理成文章。" },
+  { color: "lime", title: "最近在寫", board: ["開發紀錄", "和技術文章"], body: "開發紀錄和技術文章，把當時怎麼判斷、怎麼修正寫清楚。" },
+  { color: "cyan", title: "下一步", board: ["再決定下一個", "值得做的工具"], body: "繼續完善作品集、累積實作經驗，再決定下一個值得做的工具。" },
 ];
-
-const mainTimeline = [
-  { step: "now", state: "current", title: "邊用邊改", lines: ["Web 開發", "功能與體驗"] },
-  { step: "next", state: "current", title: "邊學邊寫", lines: ["Python / DSA", "整理成文章"] },
-  { step: "goal", state: "queued", title: "累積作品", lines: ["更多真的", "能用的工具"] },
-];
+const rows = items.map(({ color, title, board }) => ({ label: `--accent-${color}`, name: title, parts: board }));
 ---
 
-<BaseLayout title="近況" description="Dethanev 的近況頁，記錄目前的個人專案、Python 資料結構與演算法學習，以及接下來想做的事。">
-  <section class="now">
-    <header class="now-head">
-      <h1 class="title" data-push>
-        <span class="line m-in" style="--i:0">近況</span>
-        <span class="line now-word m-in" style="--i:1">NOW.</span>
-      </h1>
-      <p class="updated m-in-pop" style="--i:2">
-        <span class="updated-label">last updated</span>
-        <Sticker text={formatDate(updated)} color="lime" rotate={0} size="sm" />
-      </p>
+<BaseLayout title="近況" description="Dethanev 的近況頁，記錄目前的個人專案、Python 資料結構與演算法學習，以及接下來想做的事。" showBackToTop={false}>
+  <div class="now">
+    <header class="head">
+      <h1 class="big-title" data-push><span class="m-in">近況</span></h1>
+      <div class="clock" aria-hidden="true" data-mascot-avoid>
+        <span>台灣時間</span>
+        <canvas data-flaps-clock></canvas>
+      </div>
     </header>
 
-    <div class="grid" data-stagger>
-      {items.map((it) => (
-        <div data-stagger-item class:list={["card", "brutal-border-thick", "brutal-shadow", `card-${it.color}`, `card-${it.layout}`]}>
-          {it.layout === "feature" ? (
-            <>
-              <div class="feature-head">
-                <span class="card-status">{it.status}</span>
-                <div class="card-copy">
-                  <h2 class="card-title">{it.title}</h2>
-                  <p class="card-body">{it.body}</p>
-                </div>
-              </div>
-              <ol class="timeline" aria-label="主線任務時間軸">
-                {mainTimeline.map((point) => (
-                  <li data-state={point.state}>
-                    <span class="timeline-step">{point.step}</span>
-                    <strong>{point.title}</strong>
-                    <p>
-                      {point.lines.map((line) => (
-                        <span>{line}</span>
-                      ))}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <>
-              <span class="card-status">{it.status}</span>
-              <div class="card-copy">
-                <h2 class="card-title">{it.title}</h2>
-                <p class="card-body">{it.body}</p>
-              </div>
-            </>
-          )}
-        </div>
+    <div class="board" aria-hidden="true" data-mascot-avoid>
+      <canvas data-flaps={JSON.stringify(rows)}></canvas>
+    </div>
+
+    <div class="items">
+      {items.map(({ color, title, body }) => (
+        <section style={`--mark:var(--accent-${color})`}>
+          <h2>{title}</h2>
+          <p>{body}</p>
+        </section>
       ))}
     </div>
 
     <p class="footnote">
-      這頁我有想到就改一下。如果距離 last updated 已經一年了，請假裝沒看到。
+      最後更新 <time datetime={updated.toISOString()}>{formatDate(updated)}</time>。這頁我有想到就改一下，如果距離上次更新已經一年了，請假裝沒看到。
     </p>
-  </section>
+  </div>
 </BaseLayout>
+
+<script>
+  import { initFlaps } from "~/scripts/flaps";
+  initFlaps();
+</script>
 
 <style>
   .now {
-    max-width: 1000px;
-    margin: 3rem auto 6rem;
-    padding: 0 1.5rem;
+    width: min(100% - 3rem, 75rem);
+    margin-inline: auto;
+    padding-block: clamp(1.2rem, 4svh, 3rem) 6rem;
   }
-  .now-head { margin-bottom: 0.75rem; }
-  .title {
+  .head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.2rem, 3.4svh, 2.2rem);
+  }
+  .big-title {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 5.5rem;
-    line-height: 0.92;
-    letter-spacing: 0;
-    margin-bottom: 2.15rem;
-  }
-  .title .line { display: block; }
-  .title .now-word {
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    border: 4px solid var(--ink);
-    box-shadow: calc(8px * var(--sx)) calc(8px * var(--sy)) 0 0 var(--shadow-color);
-    transition: box-shadow 0.2s linear;
-    padding: 0.08em 0.15em 0.1em;
-    display: inline-block;
-    margin-top: 0.1em;
-  }
-  :global(.dark) .now-word {
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-  @media (min-width: 641px) and (max-width: 860px) {
-    .title { font-size: 4.4rem; }
-  }
-  @media (max-width: 640px) {
-    .title { font-size: min(3rem, 11vw); }
-  }
-  .updated {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-  }
-  .updated-label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 3rem;
-  }
-  .card {
-    grid-column: span 2;
-    min-height: 11rem;
-    padding: 1rem 1.15rem 1.2rem;
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  .card-feature {
-    grid-column: span 4;
-    grid-row: span 2;
-    min-height: 23.5rem;
-    padding: 1.35rem 1.5rem 1.55rem;
-    align-content: stretch;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 1.6rem;
-  }
-  .grid > .card:last-child {
-    grid-column: 1 / -1;
-    min-height: auto;
-  }
-  .card:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: calc(9px * var(--sx)) calc(9px * var(--sy)) 0 0 var(--shadow-color);
-  }
-  .card-pink { background: var(--accent-pink); color: var(--text-on-pink); border-color: var(--ink); }
-  .card-yellow { background: var(--accent-yellow); color: var(--text-on-yellow); border-color: var(--ink); }
-  .card-lime { background: var(--accent-lime); color: var(--text-on-lime); border-color: var(--ink); }
-  .card-violet { background: var(--accent-violet); color: var(--text-on-violet); border-color: var(--ink); }
-  .card-status {
-    width: fit-content;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: clamp(3.2rem, 7.4vw, 5.6rem);
     line-height: 1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    padding: 0.22rem 0.45rem;
+    letter-spacing: -0.04em;
   }
-  .card-copy {
-    display: grid;
-    gap: 0.55rem;
-  }
-  .card-title {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.2rem;
+  .big-title span { display: block; }
+
+  /* The canvases need JS; the list below them says the same in full. */
+  .clock,
+  .board { display: none; }
+  :global(html[data-theme]) .clock {
+    display: flex;
+    align-items: end;
+    gap: 0.9rem;
+    font-weight: 700;
     line-height: 1.2;
   }
-  .card-feature .card-title {
-    font-size: clamp(2.35rem, 4.4vw, 3.25rem);
-    line-height: 1;
-  }
-  .feature-head {
-    display: grid;
-    gap: 1.05rem;
-    align-content: start;
-  }
-  .card-body {
-    font-size: 0.95rem;
-    line-height: 1.55;
-    max-width: 38rem;
-    text-wrap: pretty;
-  }
-  .card-feature .card-body {
-    font-size: 1.02rem;
-    max-width: 36rem;
-  }
-  .timeline {
-    align-self: end;
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    align-items: stretch;
-    gap: 0.8rem;
-    margin: 0;
-    padding: 1.15rem 0 0;
-    list-style: none;
-  }
-  .timeline::before,
-  .timeline::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 3px;
-    z-index: 0;
-  }
-  .timeline::before {
-    right: 0;
-    background: color-mix(in oklab, var(--ink) 28%, transparent);
-  }
-  .timeline::after {
-    width: 42%;
-    background: var(--ink);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 10%, transparent);
-  }
-  .timeline li {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: 0.35rem;
-    min-width: 0;
-    height: 100%;
-    box-sizing: border-box;
-    padding: 0.85rem 0.75rem 0.8rem;
-    background: color-mix(in oklab, var(--paper) 68%, transparent);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    transform: translateY(var(--lift, 0));
-    transition: transform 0.18s ease, background-color 0.18s ease;
-  }
-  .timeline li::before {
-    content: "";
-    position: absolute;
-    top: -1.57rem;
-    left: 0.75rem;
-    width: 0.8rem;
-    height: 0.8rem;
-    background: var(--paper);
-    border: 3px solid var(--ink);
-    z-index: 2;
-  }
-  .timeline li[data-state="current"] {
-    --lift: -0.28rem;
-    background: var(--paper);
-    box-shadow: calc(5px * var(--sx)) calc(5px * var(--sy)) 0 0 var(--shadow-color);
-  }
-  .timeline li[data-state="current"]::before {
-    background: var(--accent-yellow);
-  }
-  .timeline li[data-state="queued"] {
-    opacity: 0.86;
-  }
-  .timeline-step {
-    width: fit-content;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    color: var(--ink);
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
-  .timeline li[data-state="current"] .timeline-step {
-    opacity: 1;
-  }
-  .timeline strong {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    line-height: 1.25;
-    text-wrap: balance;
-  }
-  .timeline p {
-    display: grid;
-    gap: 0.1rem;
-    margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    text-wrap: balance;
-  }
-  .timeline p span {
+  .clock canvas {
     display: block;
-    white-space: nowrap;
+    width: clamp(9rem, 17vw, 13.5rem);
+    aspect-ratio: 3.6;
+    border: 8px solid var(--color-ink);
+    box-sizing: content-box;
+    background: var(--color-ink);
+  }
+  :global(html[data-theme]) .board {
+    display: block;
+    padding: clamp(0.6rem, 1.4vw, 1.1rem);
+    border: 4px solid var(--ink);
+    background: var(--color-ink);
+  }
+  canvas { font-family: var(--font-sans); }
+  .board canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3.5; /* until the script sets the exact height */
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .timeline::after {
-      background:
-        repeating-linear-gradient(
-          90deg,
-          var(--ink) 0 14px,
-          color-mix(in oklab, var(--ink) 45%, transparent) 14px 18px
-        );
-      background-size: 32px 100%;
-      animation: timeline-flow 1.6s linear infinite;
-    }
-    .timeline li[data-state="current"]::before {
-      animation: timeline-pulse 1.8s ease-in-out infinite;
-    }
+  .items {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 2.4rem;
   }
-
-  @keyframes timeline-flow {
-    to { background-position-x: 32px; }
+  .items section { padding-top: 1rem; border-top: 8px solid var(--mark); }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.3rem;
+    line-height: 1.3;
   }
+  .items p { margin-top: 0.6rem; line-height: 1.75; }
+  .footnote { margin-top: 3rem; color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+  time { font-variant-numeric: tabular-nums; }
 
-  @keyframes timeline-pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.18); }
+  @media (max-width: 900px) {
+    .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  .footnote {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--muted);
-    text-align: center;
-    max-width: 40ch;
-    margin: 0 auto;
+  @media (max-width: 635px) {
+    .board canvas { aspect-ratio: 0.55; }
   }
-
-  @media (max-width: 860px) {
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card,
-    .card-feature {
-      grid-column: auto;
-      grid-row: auto;
-      min-height: auto;
-    }
-    .card-feature { grid-column: 1 / -1; }
-    .card-feature .card-copy {
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .grid { grid-template-columns: 1fr; }
-    .card,
-    .card-feature {
-      grid-column: auto;
-      grid-row: auto;
-      min-height: auto;
-    }
-    .timeline {
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
-      padding: 0 0 0 1rem;
-    }
-    .timeline::before,
-    .timeline::after {
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 3px;
-      height: auto;
-    }
-    .timeline::after {
-      height: 42%;
-    }
-    .timeline li {
-      padding-top: 0;
-      padding-left: 0.35rem;
-      transform: translateX(var(--lift, 0));
-    }
-    .timeline li[data-state="current"] { --lift: 0.28rem; }
-    .timeline li::before {
-      top: 0.15rem;
-      left: -1.55rem;
-    }
+  @media (max-width: 560px) {
+    .items { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    :global(html[data-theme]) .clock { flex-direction: column; gap: 0.4rem; font-size: 0.85rem; }
+    .clock canvas { border-width: 5px; width: 8rem; }
   }
 </style>

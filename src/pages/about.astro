@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import { projects, getProjectPostHrefs } from "~/data/projects";
+import { getProjectPostHrefs } from "~/data/projects";
 
-const postHrefs = await getProjectPostHrefs();
+const driveworthPost = (await getProjectPostHrefs()).get("driveworth");
 
 const wakatimeProfile = "https://wakatime.com/@Dethanev";
 const wakatimeBadge = "https://dethanev.app/wakatime-badge.svg";
@@ -19,42 +19,19 @@ try {
   // Keep the card usable when WakaTime is unavailable during a build.
 }
 
-const factoids = [
-  { k: "現居", v: "台灣" },
-  { k: "身份", v: "資工系大三生" },
-  { k: "角色", v: "Developer / Server Admin" },
-  { k: "目前", v: "個人專案 / DSA" },
-  { k: "主線", v: "Web / App / Server" },
-  { k: "環境", v: "macOS / Linux" },
-];
-
-const focusAreas = [
-  {
-    title: "Web 工具與 App",
-    body: "用 Nuxt、Astro 做 Web 工具；App 則以 Flutter 為主，也關注 Swift 與 ARKit。比起只把畫面刻完，我更在意流程能不能真的被使用。",
-  },
-  {
-    title: "後端與資料",
-    body: "偏好 FastAPI、PostgreSQL、Supabase 這類清楚、可維護的組合，也碰過 Node.js、MySQL、SQLite。資料模型、API 邊界和型別安全，是我現在很重視的部分。",
-  },
-  {
-    title: "自架與維運",
-    body: "會折騰 Docker、Proxmox、Nginx、Cloudflare / Zero Trust、Prometheus、Grafana，以及 Linux / macOS 開發環境。目的不是堆工具，而是理解系統怎麼跑起來。",
-  },
-];
-
+// Newest first.
 const certifications = [
-  { name: "汽車修護乙級", category: "技術士證照", color: "auto", date: "2024-02-21", href: "https://www.1111edu.com.tw/licence_content.php?autono=898" },
-  { name: "汽車修護丙級", category: "技術士證照", color: "auto", date: "2023-06-26", href: "https://www.1111edu.com.tw/licence_content.php?autono=899" },
-  { name: "培力英檢", category: "語言能力", color: "language", date: "2025-07-01", href: "https://bestep.tw/About/page?id=f5bab1a4153247f6abd8ae0fad362643" },
-  { name: "HITCON 台灣駭客", category: "資安社群", color: "language", date: "2025-08-15", href: "https://hitcon.org/2025/zh-TW/" },
-  { name: "ITS Java", category: "程式與資訊", color: "it", date: "2026-05-20", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=230" },
-  { name: "ITS Database", category: "程式與資訊", color: "it", date: "2026-06-10", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=226" },
-  { name: "ITS Python", category: "程式與資訊", color: "it", date: "2026-11-05", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=222" },
-  { name: "ITS Artificial Intelligence", category: "程式與資訊", color: "it", date: "2026-11-05", href: "https://www.gotop.com.tw/certification/Certiport/ITSAI/default.html" },
-  { name: "高斯數學競賽｜優等", category: "數學競賽", color: "math", date: "2025-12-03", href: "https://zh.wikipedia.org/zh-tw/%E5%8D%A1%E7%88%BE%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%AB%98%E6%96%AF" },
-  { name: "高斯數學競賽｜甲等", category: "數學競賽", color: "math", date: "2025-06-04", href: "https://zh.wikipedia.org/zh-tw/%E5%8D%A1%E7%88%BE%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%AB%98%E6%96%AF" },
-];
+  { name: "汽車修護乙級", date: "2024-02-21", href: "https://www.1111edu.com.tw/licence_content.php?autono=898" },
+  { name: "汽車修護丙級", date: "2023-06-26", href: "https://www.1111edu.com.tw/licence_content.php?autono=899" },
+  { name: "培力英檢", date: "2025-07-01", href: "https://bestep.tw/About/page?id=f5bab1a4153247f6abd8ae0fad362643" },
+  { name: "HITCON 台灣駭客", date: "2025-08-15", href: "https://hitcon.org/2025/zh-TW/" },
+  { name: "ITS Java", date: "2026-05-20", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=230" },
+  { name: "ITS Database", date: "2026-06-10", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=226" },
+  { name: "ITS Python", date: "2026-11-05", href: "https://www.gotop.com.tw/certifications/itemdetails.aspx?subid=222" },
+  { name: "ITS Artificial Intelligence", date: "2026-11-05", href: "https://www.gotop.com.tw/certification/Certiport/ITSAI/default.html" },
+  { name: "高斯數學競賽｜優等", date: "2025-12-03", href: "https://zh.wikipedia.org/zh-tw/%E5%8D%A1%E7%88%BE%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%AB%98%E6%96%AF" },
+  { name: "高斯數學競賽｜甲等", date: "2025-06-04", href: "https://zh.wikipedia.org/zh-tw/%E5%8D%A1%E7%88%BE%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%AB%98%E6%96%AF" },
+].sort((a, b) => b.date.localeCompare(a.date));
 
 const mosCertifications = [
   { name: "Microsoft Office Specialist Associate 2019", date: "2025-11-18", href: "https://learn.microsoft.com/zh-tw/credentials/certifications/microsoft-office-specialist-associate-2019/" },
@@ -67,9 +44,59 @@ const mosCertifications = [
   { name: "PowerPoint 2016", date: "2025-05-19", href: "https://learn.microsoft.com/zh-tw/credentials/certifications/mos-powerpoint-2016/?practice-assessment-type=certification" },
 ];
 
-const stackGroups = [
+// The four layers of the exploded view, top to bottom.
+const layers = [
   {
-    label: "Languages",
+    name: "前端",
+    body: "用 Nuxt、Astro 做 Web 工具；App 以 Flutter 為主，也關注 Swift 與 ARKit。比起只把畫面刻完，我更在意流程能不能真的被使用。",
+    items: [
+      { name: "Astro", href: "https://docs.astro.build/en/getting-started/" },
+      { name: "Vue", href: "https://vuejs.org/guide/introduction.html" },
+      { name: "Nuxt", href: "https://nuxt.com/docs/getting-started/introduction" },
+      { name: "Vite", href: "https://vite.dev/guide/" },
+      { name: "HTML", href: "https://developer.mozilla.org/en-US/docs/Web/HTML" },
+      { name: "CSS", href: "https://developer.mozilla.org/en-US/docs/Web/CSS" },
+      { name: "Flutter", href: "https://docs.flutter.dev/" },
+      { name: "ARKit", href: "https://developer.apple.com/documentation/arkit" },
+      { name: "Xcode", href: "https://developer.apple.com/documentation/xcode" },
+    ],
+  },
+  {
+    name: "後端",
+    body: "偏好清楚、可維護的組合。API 邊界和型別安全，是我現在很重視的部分。",
+    items: [
+      { name: "FastAPI", href: "https://fastapi.tiangolo.com/" },
+      { name: "Node.js", href: "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs" },
+      { name: "Nginx", href: "https://docs.nginx.com/nginx/admin-guide/" },
+      { name: "Supabase", href: "https://supabase.com/docs/guides/getting-started" },
+    ],
+  },
+  {
+    name: "資料",
+    body: "資料模型是我現在很重視的部分，資料來源、系統邊界和維護成本也要先想清楚。",
+    items: [
+      { name: "PostgreSQL", href: "https://www.postgresql.org/docs/current/intro-whatis.html" },
+      { name: "MySQL", href: "https://dev.mysql.com/doc/refman/8.4/en/what-is.html" },
+      { name: "SQLite", href: "https://www.sqlite.org/about.html" },
+    ],
+  },
+  {
+    name: "部署",
+    body: "自己架服務，也折騰 Linux 和 macOS 開發環境。目的不是堆工具，而是理解系統怎麼跑起來。",
+    items: [
+      { name: "Docker", href: "https://docs.docker.com/get-started/docker-overview/" },
+      { name: "Proxmox VE", href: "https://pve.proxmox.com/pve-docs/" },
+      { name: "Cloudflare", href: "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/" },
+      { name: "Zero Trust", href: "https://developers.cloudflare.com/cloudflare-one/" },
+      { name: "Prometheus", href: "https://prometheus.io/docs/introduction/overview/" },
+      { name: "Grafana", href: "https://grafana.com/docs/grafana/latest/introduction/" },
+    ],
+  },
+];
+
+const toolbox = [
+  {
+    name: "語言",
     items: [
       { name: "Swift", href: "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/aboutswift/" },
       { name: "Java", href: "https://dev.java/learn/" },
@@ -80,59 +107,7 @@ const stackGroups = [
     ],
   },
   {
-    label: "Mobile / AR",
-    items: [
-      { name: "Flutter", href: "https://docs.flutter.dev/" },
-      { name: "ARKit", href: "https://developer.apple.com/documentation/arkit" },
-      { name: "Xcode", href: "https://developer.apple.com/documentation/xcode" },
-    ],
-  },
-  {
-    label: "Frontend",
-    items: [
-      { name: "Astro", href: "https://docs.astro.build/en/getting-started/" },
-      { name: "Vue", href: "https://vuejs.org/guide/introduction.html" },
-      { name: "Nuxt", href: "https://nuxt.com/docs/getting-started/introduction" },
-      { name: "Vite", href: "https://vite.dev/guide/" },
-      { name: "HTML", href: "https://developer.mozilla.org/en-US/docs/Web/HTML" },
-      { name: "CSS", href: "https://developer.mozilla.org/en-US/docs/Web/CSS" },
-    ],
-  },
-  {
-    label: "Backend",
-    items: [
-      { name: "FastAPI", href: "https://fastapi.tiangolo.com/" },
-      { name: "Node.js", href: "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs" },
-      { name: "Nginx", href: "https://docs.nginx.com/nginx/admin-guide/" },
-      { name: "Supabase", href: "https://supabase.com/docs/guides/getting-started" },
-    ],
-  },
-  {
-    label: "Databases",
-    items: [
-      { name: "PostgreSQL", href: "https://www.postgresql.org/docs/current/intro-whatis.html" },
-      { name: "MySQL", href: "https://dev.mysql.com/doc/refman/8.4/en/what-is.html" },
-      { name: "SQLite", href: "https://www.sqlite.org/about.html" },
-    ],
-  },
-  {
-    label: "Infra",
-    items: [
-      { name: "Docker", href: "https://docs.docker.com/get-started/docker-overview/" },
-      { name: "Proxmox VE", href: "https://pve.proxmox.com/pve-docs/" },
-      { name: "Cloudflare", href: "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/" },
-      { name: "Zero Trust", href: "https://developers.cloudflare.com/cloudflare-one/" },
-    ],
-  },
-  {
-    label: "Observability",
-    items: [
-      { name: "Prometheus", href: "https://prometheus.io/docs/introduction/overview/" },
-      { name: "Grafana", href: "https://grafana.com/docs/grafana/latest/introduction/" },
-    ],
-  },
-  {
-    label: "Tools",
+    name: "工具",
     items: [
       { name: "Git", href: "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control" },
       { name: "GitHub", href: "https://docs.github.com/en/get-started/start-your-journey/about-github-and-git" },
@@ -143,7 +118,7 @@ const stackGroups = [
     ],
   },
   {
-    label: "AI / ML",
+    name: "AI",
     items: [
       { name: "Claude Code", href: "https://docs.anthropic.com/en/docs/claude-code/overview" },
       { name: "Codex", href: "https://developers.openai.com/codex/" },
@@ -154,7 +129,7 @@ const stackGroups = [
     ],
   },
   {
-    label: "Game Server",
+    name: "遊戲伺服器",
     items: [
       { name: "Minecraft Server", href: "https://www.minecraft.net/en-us/download/server" },
       { name: "Minecraft Plugins", href: "https://docs.papermc.io/" },
@@ -165,905 +140,133 @@ const stackGroups = [
 ];
 ---
 
-<BaseLayout title="關於" description="關於 Dethanev：Dethanev 的個人介紹、作品集與開發紀錄。台灣資工學生，專注 App、後端服務、自架系統與資料驅動應用。">
-  <section class="about">
-    <div class="hero-block">
-      <h1 class="big-title" data-push>
-        <span class="line m-in" style="--i:0">關於</span>
-        <span class="line accent m-in" style="--i:1">DETHANEV.</span>
-      </h1>
-      <div class="hero-copy">
-        <div class="hero-line m-in-slide" style="--i:2">
-          <span>Who</span>
-          <p>Dethanev 是我的開發暱稱，台灣資工系學生，偏實作型開發者。</p>
-        </div>
-        <div class="hero-line m-in-slide" style="--i:3">
-          <span>Build</span>
-          <p>主要做 Web 工具、App 和後端服務，也會把學習中遇到的需求做成能用的東西。</p>
-        </div>
-        <div class="hero-line m-in-slide" style="--i:4">
-          <span>Write</span>
-          <p>這裡放開發筆記、專案紀錄、踩坑反思，還有回頭看才發現該重做的技術選擇。</p>
+<BaseLayout title="關於" description="關於 Dethanev：Dethanev 的個人介紹、作品集與開發紀錄。台灣資工學生，專注 App、後端服務、自架系統與資料驅動應用。" showBackToTop={false}>
+  <div class="track" data-parts-track>
+    <div class="stage">
+      <canvas data-parts-canvas aria-hidden="true"></canvas>
+      <div class="spot" data-parts-spot></div>
+
+      <div class="scene is-intro" data-scene>
+        <div class="copy" data-mascot-avoid>
+          <h1 class="big-title" data-push><span class="m-in">拆開<br />Dethanev</span></h1>
         </div>
       </div>
+      <section class="scene" data-scene>
+        <div class="copy" data-mascot-avoid>
+          <h2>做過、壞過、修過</h2>
+          <p>
+            Dethanev 是我的開發暱稱。我是台灣的資工系大三生，偏實作型開發者：先把東西做出來，再回頭整理架構、補知識缺口。我比較相信做過、壞過、修過之後，原理會變得更立體。
+          </p>
+        </div>
+      </section>
+      {layers.map(({ name, body, items }) => (
+        <section class="scene" data-scene>
+          <div class="copy" data-mascot-avoid>
+            <h2>{name}</h2>
+            <p>{body}</p>
+            <ul class="links">
+              {items.map((item) => (
+                <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+      <section class="scene" data-scene>
+        <div class="copy" data-mascot-avoid>
+          <h2>再裝回去</h2>
+          <p>
+            長期目標很簡單：成為能把前端、後端、資料和部署串起來的全端開發者。不是每個領域都假裝自己最強，而是能理解系統全貌，知道問題卡在哪裡，然後把它修到能用。
+          </p>
+        </div>
+      </section>
     </div>
+  </div>
 
-    <div class="facts brutal-border-thick brutal-shadow" data-stagger>
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge">facts</span>
-      </h2>
-      <dl class="fact-list">
-        {factoids.map((f) => (
-          <div class="fact-row" data-stagger-item>
-            <dt>{f.k}</dt>
-            <dd>{f.v}</dd>
+  <div class="sheet">
+    <section>
+      <h2>汽車修護</h2>
+      <div>
+        <p>
+          我有汽車修護乙級與丙級技術士證照。這段背景後來影響了 <a href={driveworthPost}>DriveWorth</a> 這類專案：技術不只是在螢幕裡跑，也可以用來整理真實世界裡很混亂、很分散的成本與維修資訊。
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>接下來</h2>
+      <div>
+        <p>
+          學術和職涯上，我目前關注軟體工程、系統架構、資料驅動應用與實務型研究。接下來希望累積更完整的作品集，也會把研究計畫或研究所申請需要的技術脈絡慢慢整理出來。
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>工具箱</h2>
+      <dl class="toolbox">
+        {toolbox.map(({ name, items }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              <ul class="links">
+                {items.map((item) => (
+                  <li><a href={item.href} target="_blank" rel="noopener noreferrer">{item.name}</a></li>
+                ))}
+              </ul>
+            </dd>
           </div>
         ))}
       </dl>
-    </div>
+    </section>
 
-    <div class="text-block intro-section">
-      <div class="intro-copy">
-        <h2 class="block-title" data-reveal="pop">
-          <span class="badge yellow">background</span>
-        </h2>
-        <p>
-          我的學習方式偏自學和實作：先把東西做出來，再回頭整理架構、補知識缺口、檢查自己到底懂了多少。
-          這不代表只追求能跑，而是我比較相信「做過、壞過、修過」之後，原理會變得更立體。
-        </p>
-        <p>
-          平常會在 Swift、Java、C、Dart、Python、JavaScript 之間切換。不同語言各有脾氣，
-          但共同目標一樣：把問題拆清楚，讓程式碼能被維護，而不是只讓它今天剛好能跑。
-        </p>
-        <p>
-          我有汽車修護乙級與丙級技術士證照。這段背景後來影響了 DriveWorth「駕直觀」這類專案：
-          技術不只是在螢幕裡跑，也可以用來整理真實世界裡很混亂、很分散的成本與維修資訊。
-        </p>
-      </div>
-      <aside class="note brutal-border-thick brutal-shadow-sm">
-        <strong>我現在比較在意的事</strong>
-        <div class="note-items">
-          <span>把想法收斂成能<br />驗證的功能。</span>
-          <span>把資料來源、系統邊界和維護成本想清楚。</span>
-          <span>把專案做成能展示能力的作品，而不是只停在截圖。</span>
-        </div>
-      </aside>
-    </div>
-
-    <div class="text-block">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge violet">what I build</span>
-      </h2>
-      <div class="focus-grid">
-        {focusAreas.map((item) => (
-          <article class="focus-card brutal-border-thick brutal-shadow-sm">
-            <h3>{item.title}</h3>
-            <p>{item.body}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-
-    <div class="text-block projects-section">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge pink">projects</span>
-      </h2>
-      <div class="project-list">
-        {projects.map((project) => {
-          const postHref = postHrefs.get(project.id);
-          return (
-            <a
-              class="project-row"
-              href={postHref ?? project.siteUrl}
-              target={postHref ? undefined : "_blank"}
-              rel={postHref ? undefined : "noopener"}
-              aria-label={postHref ? `閱讀 ${project.name} 文章` : `開啟 ${project.name} 網站`}
-            >
-              <div class="project-head">
-                <h3>{project.name}</h3>
-                <span>{project.status}</span>
-              </div>
-              <p>{project.description}</p>
-            </a>
-          );
-        })}
-      </div>
-      <a href="/projects/" class="all-projects">全部作品 →</a>
-    </div>
-
-    <a
-      class="wakatime-card brutal-border-thick brutal-shadow brutal-hover"
-      href={wakatimeProfile}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="查看 Dethanev 的完整 WakaTime Coding 統計"
-    >
-      <div class="wakatime-copy">
-        <span class="wakatime-label">coding time</span>
-        <strong class="wakatime-total" data-wakatime-total>{wakatimeTotal}</strong>
-        <span class="wakatime-since">WakaTime tracked since 2025/08/17</span>
-      </div>
-      <span class="wakatime-link">完整統計 <span aria-hidden="true">↗</span></span>
-    </a>
-
-    <div class="text-block">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge yellow">stack</span>
-      </h2>
-      <div class="stack-groups" data-push-items=".stack-group h3, .stack-group div a">
-        {stackGroups.map((group, groupIndex) => (
-          <section class="stack-group">
-            <h3>
-              <span class="stack-num">{String(groupIndex + 1).padStart(2, "0")}</span>
-              {group.label}
-            </h3>
-            <div>
-              {group.items.map((item, itemIndex) => (
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`了解 ${item.name}`}
-                  style={`--tilt:0deg`}
-                >
-                  {item.name}
-                </a>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </div>
-
-    <div class="text-block certifications-section">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge pink">certifications</span>
-      </h2>
-      <p class="certifications-intro">
-        這些證照記錄了我在不同階段完成的學習成果；其中部分來自學校提供的培訓與獎學金機會。
-        它們不是技術能力的全部，但汽車修護、程式與工具能力，也確實影響了我後來選擇的專案方向。
-      </p>
-      <div class="certifications-grid">
-        {certifications.map((cert) => (
-          <a
-            href={cert.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`查看 ${cert.name} 官方介紹`}
-            class:list={["certification-card", "brutal-border-thick", "brutal-shadow-sm", `cert-${cert.color}`]}
-          >
-            <span class="certification-category">{cert.category}</span>
-            <div class="certification-info">
-              <h3>{cert.name}</h3>
-              <time datetime={cert.date}>{cert.date.replaceAll("-", "/")}</time>
-            </div>
-          </a>
-        ))}
-
-        <details class="mos-card brutal-border-thick brutal-shadow-sm">
-          <summary>
-            <span>
-              <span class="certification-category">辦公軟體</span>
-              <strong>Microsoft Office Specialist</strong>
-              <small>Associate &amp; Expert</small>
-            </span>
-            <span class="mos-toggle" aria-hidden="true">＋</span>
-          </summary>
-          <ul>
+    <section>
+      <h2>證照</h2>
+      <div>
+        <ul class="certs">
+          {certifications.map((cert) => (
+            <li>
+              <a href={cert.href} target="_blank" rel="noopener noreferrer">
+                <span>{cert.name}</span>
+                <time datetime={cert.date}>{cert.date.replaceAll("-", ".")}</time>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <details>
+          <summary>Microsoft Office Specialist<span>{mosCertifications.length} 張</span></summary>
+          <ul class="certs">
             {mosCertifications.map((cert) => (
               <li>
-                <a href={cert.href} target="_blank" rel="noopener noreferrer" aria-label={`查看 ${cert.name} 官方介紹`}>
+                <a href={cert.href} target="_blank" rel="noopener noreferrer">
                   <span>{cert.name}</span>
-                  <time datetime={cert.date}>{cert.date.replaceAll("-", "/")}</time>
+                  <time datetime={cert.date}>{cert.date.replaceAll("-", ".")}</time>
                 </a>
               </li>
             ))}
           </ul>
         </details>
       </div>
-    </div>
+    </section>
 
-    <div class="text-block">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge violet">direction</span>
-      </h2>
-      <p>
-        學術和職涯上，我目前關注軟體工程、系統架構、資料驅動應用與實務型研究。
-        接下來希望累積更完整的作品集，也會把研究計畫或研究所申請需要的技術脈絡慢慢整理出來。
-      </p>
-      <p>
-        長期目標很簡單：成為能把前端、後端、資料和部署串起來的全端開發者。
-        不是每個領域都假裝自己最強，而是能理解系統全貌，知道問題卡在哪裡，然後把它修到能用。
-      </p>
-    </div>
-
-    <div class="text-block">
-      <h2 class="block-title" data-reveal="pop">
-        <span class="badge pink">what's here</span>
-      </h2>
-      <ul class="list">
-        <li><strong>/blog</strong> — dev 筆記、專案反思、工具踩坑</li>
-        <li><strong>/now</strong> — 我現在正在做什麼，不是履歷頁</li>
-        <li><strong>/about</strong> — 公開版自介，也就是你現在看的東西</li>
-        <li><strong>GitHub</strong> — 程式碼、實驗、也可能有半成品</li>
-      </ul>
-    </div>
-
-    <div class="contact brutal-border-thick brutal-shadow">
+    <section>
+      <h2>寫程式的時間</h2>
       <div>
-        <h2>想找我？</h2>
+        <p class="total" data-wakatime-total>{wakatimeTotal}</p>
+        <p>從 2025.08.17 開始用 WakaTime 記錄。<a href={wakatimeProfile} target="_blank" rel="noopener noreferrer">看完整統計</a></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>想找我？</h2>
+      <div>
         <p>
-          最快的方式是到 <a href="https://github.com/dethanev/blog/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 留言。
-          專案討論、技術交流、作品建議都可以，回覆速度看當週課業與開發進度。
+          最快的方式是到 <a href="https://github.com/dethanev/blog/discussions" target="_blank" rel="noopener">GitHub Discussions</a> 留言。專案討論、技術交流、作品建議都可以，回覆速度看當週課業與開發進度。程式碼都在 <a href="https://github.com/dethanev" target="_blank" rel="noopener">GitHub</a>。
         </p>
       </div>
-      <a class="contact-link brutal-border-thick brutal-hover" href="https://github.com/dethanev" target="_blank" rel="noopener">
-        GitHub →
-      </a>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
-
-<style>
-  .about {
-    max-width: 940px;
-    margin: 3rem auto 6rem;
-    padding: 0 1.5rem;
-    box-sizing: border-box;
-    display: grid;
-    gap: 3rem;
-  }
-  .hero-block { margin-bottom: -0.85rem; }
-  .about > * { min-width: 0; }
-  .big-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 5.5rem;
-    line-height: 0.92;
-    letter-spacing: 0;
-    margin-bottom: 1.2rem;
-  }
-  .big-title .line { display: block; }
-  .big-title .accent {
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    border: 4px solid var(--ink);
-    box-shadow: calc(8px * var(--sx)) calc(8px * var(--sy)) 0 0 var(--shadow-color);
-    transition: box-shadow 0.2s linear;
-    padding: 0.08em 0.15em 0.1em;
-    display: inline-block;
-    transform: rotate(0deg);
-    margin-top: 0.1em;
-  }
-  :global(.dark) .big-title .accent {
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-  .hero-copy {
-    width: min(100%, 760px);
-    margin-top: 6.05rem;
-    margin-bottom: 0;
-    display: grid;
-    gap: 0.85rem;
-  }
-  .hero-line {
-    display: grid;
-    grid-template-columns: 5.4rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-  .hero-line span {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-on-yellow);
-    background: var(--accent-yellow);
-    border: 2px solid var(--ink);
-    padding: 0.28rem 0.42rem;
-    text-align: center;
-  }
-  .hero-line p {
-    font-size: 1.08rem;
-    line-height: 1.62;
-    margin: 0;
-    max-width: 58ch;
-  }
-  .facts {
-    background: var(--paper);
-    padding: 1.6rem 1.8rem;
-    transform: none;
-  }
-  .facts { box-sizing: border-box; }
-  .block-title { margin-bottom: 1.2rem; }
-  .badge {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 0.85rem;
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    border: 3px solid var(--ink);
-    padding: 0.2em 0.7em;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    transform: none;
-  }
-  .badge.yellow { background: var(--accent-yellow); color: var(--text-on-yellow); }
-  .badge.violet { background: var(--accent-violet); color: var(--text-on-violet); }
-  .badge.pink { background: var(--accent-pink); color: var(--text-on-pink); }
-
-  .fact-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.6rem 2rem;
-    margin: 0;
-  }
-  .fact-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px dotted color-mix(in oklab, var(--ink) 25%, transparent);
-  }
-  .fact-row dt {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .fact-row dd {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    margin: 0;
-  }
-
-  .wakatime-card {
-    background: var(--accent-lime);
-    color: var(--text-on-lime);
-    border-color: var(--ink);
-    padding: 1.25rem 1.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    text-decoration: none;
-  }
-  .wakatime-copy {
-    min-width: 0;
-    display: grid;
-    gap: 0.55rem;
-  }
-  .wakatime-label {
-    width: fit-content;
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: var(--ink);
-    color: var(--paper);
-    padding: 0.3rem 0.55rem;
-  }
-  .wakatime-total {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 2.25rem);
-    font-weight: 900;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-  .wakatime-since {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.4;
-    opacity: 0.7;
-  }
-  .wakatime-link {
-    flex: 0 0 auto;
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 800;
-    border-bottom: 3px solid var(--ink);
-  }
-
-  .text-block {
-    font-size: 1.05rem;
-    line-height: 1.7;
-  }
-  .text-block p { margin-block: 0.8em; }
-  .text-block a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-decoration-color: var(--accent-pink);
-    text-underline-offset: 3px;
-  }
-  .text-block a:hover { background: var(--accent-yellow); color: var(--text-on-yellow); }
-
-  .intro-section {
-    display: grid;
-    gap: 1.35rem;
-  }
-  .note {
-    background: var(--accent-lime);
-    color: var(--text-on-lime);
-    border-color: var(--ink);
-    padding: 1.15rem 1.25rem;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(11rem, 0.72fr) minmax(0, 2.2fr);
-    gap: 1rem 1.35rem;
-    align-items: center;
-    transform: none;
-  }
-  .note strong {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    line-height: 1.35;
-    text-align: left;
-  }
-  .note-items {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8rem 1rem;
-    align-items: start;
-  }
-  .note-items > span {
-    display: grid;
-    grid-template-columns: 0.42rem minmax(0, 1fr);
-    gap: 0.55rem;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    text-wrap: balance;
-  }
-  .note-items > span::before {
-    content: "";
-    width: 0.42rem;
-    height: 0.42rem;
-    margin-top: 0.55em;
-    background: var(--ink);
-  }
-
-  .certifications-intro {
-    max-width: 68ch;
-    margin-bottom: 1rem !important;
-  }
-  .certifications-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-    /* opening the MOS card should not stretch the cards beside it */
-    align-items: start;
-  }
-  .certification-card {
-    min-height: 7.5rem;
-    padding: 0.75rem 0.9rem;
-    box-sizing: border-box;
-    position: relative;
-    display: block;
-    color: inherit !important;
-    text-decoration: none !important;
-    transition: transform 0.15s ease;
-  }
-  .certification-card.cert-auto,
-  .certifications-grid .certification-card.cert-auto:hover { background: var(--accent-yellow); color: var(--text-on-yellow) !important; border-color: var(--ink); }
-  .certification-card.cert-it,
-  .certifications-grid .certification-card.cert-it:hover { background: var(--accent-pink); color: var(--text-on-pink) !important; border-color: var(--ink); }
-  .certification-card.cert-math,
-  .certifications-grid .certification-card.cert-math:hover { background: var(--accent-violet); color: var(--text-on-violet) !important; border-color: var(--ink); }
-  .certification-card.cert-language,
-  .certifications-grid .certification-card.cert-language:hover { background: var(--accent-lime); color: var(--text-on-lime) !important; border-color: var(--ink); }
-  .certification-card.cert-security,
-  .certifications-grid .certification-card.cert-security:hover { background: var(--accent-cyan); color: var(--text-on-cyan) !important; border-color: var(--ink); }
-  .certifications-grid .certification-card:hover { transform: translate(-2px, -2px); }
-  .certification-category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    width: fit-content;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    color: inherit;
-    opacity: 0.72;
-    text-transform: uppercase;
-  }
-  .certification-card h3,
-  .mos-card strong {
-    font-family: var(--font-display);
-    font-weight: 800;
-  }
-  .certification-card h3 {
-    font-size: 1.15rem;
-    line-height: 1.15;
-    margin: 0;
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* keep two-line names clear of the category label and the date */
-    padding: 1.5rem 0.75rem;
-    text-align: center;
-    box-sizing: border-box;
-  }
-  .certification-info {
-    position: absolute;
-    inset: 0;
-  }
-  .certification-info time {
-    position: absolute;
-    right: 0;
-    bottom: 0.75rem;
-    left: 0;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.2;
-    opacity: 0.75;
-  }
-  .mos-card li time {
-    flex: 0 0 auto;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.2;
-    opacity: 0.75;
-  }
-  .mos-card {
-    grid-column: span 2;
-    background: var(--accent-blue);
-    color: var(--text-on-blue);
-    border-color: var(--ink);
-    overflow: hidden;
-  }
-  .mos-card summary {
-    /* match the 7.5rem certification cards (minus the 4px borders) */
-    min-height: calc(7.5rem - 8px);
-    padding: 0.75rem 0.9rem;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    cursor: pointer;
-    list-style: none;
-  }
-  .mos-card summary::-webkit-details-marker { display: none; }
-  .mos-card summary > span:first-child {
-    display: grid;
-    gap: 0.35rem;
-  }
-  .mos-card strong {
-    font-size: 1.2rem;
-    line-height: 1.35;
-  }
-  .mos-card small {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    opacity: 0.72;
-  }
-  .mos-toggle {
-    flex: 0 0 auto;
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    font-weight: 800;
-    line-height: 1;
-    transition: transform 0.15s ease;
-  }
-  .mos-card[open] .mos-toggle { transform: rotate(45deg); }
-  .mos-card ul {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-    margin: 0;
-    padding: 0 0.9rem 0.9rem;
-    list-style: none;
-  }
-  .mos-card li {
-    padding: 0;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1.4;
-  }
-  .mos-card li a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.45rem 0.55rem;
-    color: var(--ink);
-    text-decoration: none !important;
-    background: var(--paper);
-    transition: transform 0.15s ease;
-  }
-  .mos-card li a:hover {
-    background: var(--paper);
-    transform: translate(-2px, -2px);
-  }
-
-  .focus-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    align-items: stretch;
-    padding-block: 0.4rem;
-  }
-  .focus-card {
-    background: var(--paper);
-    padding: 1rem 1.1rem;
-    min-height: 13.5rem;
-    transform: none;
-    transform-origin: center center;
-  }
-  .focus-card:nth-child(2) {
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-    border-color: var(--ink);
-  }
-  .focus-card h3,
-  .project-head h3,
-  .stack-group h3,
-  .contact h2 {
-    font-family: var(--font-display);
-    font-weight: 800;
-  }
-  .focus-card h3 {
-    font-size: 1rem;
-    line-height: 1.35;
-    margin-bottom: 0.55rem;
-  }
-  .focus-card p {
-    font-size: 0.92rem;
-    line-height: 1.58;
-    margin: 0;
-  }
-
-  .project-list {
-    display: grid;
-    gap: 1.3rem;
-  }
-  .projects-section {
-    margin-top: 1rem;
-  }
-  .project-row {
-    display: block;
-    color: var(--ink);
-    text-decoration: none !important;
-    text-decoration-thickness: 0;
-    padding-bottom: 1.1rem;
-    border-bottom: 3px solid color-mix(in oklab, var(--ink) 18%, transparent);
-    transition: background-color 0.15s ease, transform 0.15s ease;
-  }
-  .project-row:hover {
-    background: color-mix(in oklab, var(--accent-yellow) 28%, transparent);
-    transform: translateX(0.25rem);
-    text-decoration: none !important;
-  }
-  .project-row:hover .project-head h3::after {
-    content: " →";
-  }
-  .project-head {
-    display: flex;
-    gap: 1rem;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 0.35rem;
-  }
-  .project-head h3 {
-    font-size: 1.2rem;
-  }
-  .project-head span {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-    border: 2px solid var(--ink);
-    padding: 0.1rem 0.45rem;
-    white-space: nowrap;
-  }
-  .project-row p { margin: 0; }
-  .all-projects {
-    display: inline-block;
-    margin-top: 1.2rem;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: 3px solid var(--accent-pink);
-    padding-bottom: 2px;
-  }
-  .all-projects:hover { background: var(--accent-yellow); color: var(--text-on-yellow); }
-
-  .stack-groups {
-    display: grid;
-    gap: 0;
-  }
-  .stack-group {
-    display: grid;
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 1.1rem;
-    align-items: start;
-    padding: 1.05rem 0;
-    border-bottom: 3px dotted color-mix(in oklab, var(--ink) 22%, transparent);
-  }
-  .stack-group h3 {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.92rem;
-    line-height: 1.35;
-    background: var(--paper);
-    border: 3px solid var(--ink);
-    box-shadow: var(--shadow-sm);
-    padding: 0.25rem 0.55rem;
-    transform: none;
-  }
-  .stack-group:nth-child(3n + 1) h3 { background: var(--paper); }
-  .stack-group:nth-child(3n + 2) h3 {
-    background: var(--paper);
-    transform: none;
-  }
-  .stack-group:nth-child(3n) h3 {
-    background: var(--paper);
-    color: var(--ink);
-    transform: none;
-  }
-  .stack-num {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    line-height: 1;
-    background: var(--ink);
-    color: var(--paper);
-    border: 2px solid var(--ink);
-    padding: 0.15rem 0.25rem;
-  }
-  .stack-group div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem 0.5rem;
-    padding-top: 0.1rem;
-  }
-  .stack-group div a {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--ink);
-    text-decoration: none !important;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow: calc(2px * var(--sx)) calc(2px * var(--sy)) 0 0 var(--shadow-color);
-    padding: 0.16rem 0.5rem;
-    transform: rotate(var(--tilt));
-    transition: transform 0.15s ease, background-color 0.15s ease;
-  }
-  .stack-group div a:hover {
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-    border-color: var(--ink);
-    transform: translate(-2px, -2px) rotate(var(--tilt));
-  }
-
-  .list {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .list li { position: relative; padding-left: 1.5em; }
-  .list li::before {
-    content: "▸";
-    position: absolute;
-    left: 0;
-    color: var(--accent-pink);
-    font-weight: 900;
-  }
-  .list strong {
-    font-family: var(--font-mono);
-    background: var(--accent-yellow);
-    color: var(--text-on-yellow);
-    border: 2px solid var(--ink);
-    padding: 0.05em 0.4em;
-    font-size: 0.85em;
-    font-weight: 700;
-  }
-
-  .contact {
-    background: var(--accent-pink);
-    color: var(--text-on-pink);
-    border-color: var(--ink);
-    padding: 1.3rem 1.5rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.5rem;
-    align-items: center;
-    transform: none;
-  }
-  .contact h2 {
-    font-size: 1.35rem;
-    margin-bottom: 0.4rem;
-  }
-  .contact p {
-    font-size: 1rem;
-    line-height: 1.6;
-    margin: 0;
-    max-width: 62ch;
-  }
-  .contact a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 3px;
-  }
-  .contact-link {
-    background: var(--paper);
-    color: var(--ink) !important;
-    padding: 0.65rem 0.95rem;
-    font-family: var(--font-display);
-    font-weight: 800;
-    text-decoration: none !important;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 640px) {
-    .about { gap: 2.4rem; }
-    .big-title { font-size: min(3rem, 11vw); }
-    .big-title .accent { box-sizing: border-box; max-width: 100%; }
-    .fact-list { grid-template-columns: 1fr; }
-    .wakatime-card {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .focus-grid,
-    .certifications-grid,
-    .contact {
-      grid-template-columns: 1fr;
-    }
-    .mos-card { grid-column: auto; }
-    .mos-card ul { grid-template-columns: 1fr; }
-    .focus-card {
-      min-height: auto;
-      transform: none;
-    }
-    .note {
-      grid-template-columns: 1fr;
-      transform: none;
-    }
-    .note-items { grid-template-columns: 1fr; }
-    .stack-group {
-      grid-template-columns: 1fr;
-      gap: 0.65rem;
-    }
-    .stack-group h3 {
-      transform: none !important;
-    }
-    .stack-group div a {
-      transform: none;
-    }
-    .project-head {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-    .contact-link { justify-self: start; }
-  }
-
-  @media (min-width: 641px) and (max-width: 860px) {
-    .big-title { font-size: 4.4rem; }
-    .focus-grid { grid-template-columns: 1fr; }
-    .certifications-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .certification-card.cert-language,
-    .mos-card { grid-column: 1 / -1; }
-  }
-</style>
 
 <script is:inline>
   const wakatimeTotal = document.querySelector("[data-wakatime-total]");
@@ -1087,3 +290,192 @@ const stackGroups = [
       });
   }
 </script>
+
+<script>
+  import { initExploded } from "~/scripts/exploded";
+  initExploded();
+</script>
+
+<style>
+  .big-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.9rem, min(7.4vw, 20svh), 5.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .big-title span { display: block; }
+
+  .scene { padding: 2.5rem 1.5rem; }
+  .copy { max-width: 32rem; }
+  .copy h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.2rem, min(5vw, 12svh), 4.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .copy p {
+    margin-top: 1.4rem;
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    line-height: 1.8;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+  .copy .links { margin-top: 1.4rem; }
+  .links a,
+  .sheet p a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent-pink);
+    text-underline-offset: 5px;
+  }
+  .links a { display: inline-block; padding-block: 0.3rem; }
+  .links a:hover,
+  .sheet p a:hover { text-decoration-color: currentColor; }
+  canvas,
+  .spot { display: none; }
+
+  /* data-theme is set by the head script, so the exploded view needs JS;
+     without it the scenes simply follow each other. */
+  :global(html[data-theme]) .track { height: calc(100svh + 6 * 88svh); }
+  :global(html[data-theme]) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-top: calc(var(--nav-space) * -1);
+    overflow: hidden;
+    overflow: clip; /* hidden can still be scrolled by moving focus */
+  }
+  :global(html[data-theme]) canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :global(html[data-theme]) .spot {
+    position: absolute;
+    top: calc(var(--nav-space) + 0.5rem);
+    right: max(1.5rem, calc(50% - 37.5rem));
+    bottom: 1.5rem;
+    display: block;
+    width: min(46%, 40rem);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  :global(html[data-theme]) .spot:active { cursor: grabbing; }
+  :global(html[data-theme]) .scene {
+    position: absolute;
+    inset: var(--nav-space) auto 0 max(1.5rem, calc(50% - 37.5rem));
+    display: grid;
+    align-items: center;
+    width: min(40%, 32rem);
+    padding: 0;
+  }
+  :global(html[data-theme]) .scene:not(.is-intro) { opacity: 0; pointer-events: none; }
+  :global(html[data-theme]) .is-intro { width: auto; }
+
+  /* Below the block: one plain list, heading left, content right. */
+  .sheet {
+    position: relative;
+    width: min(100% - 3rem, 75rem);
+    margin-inline: auto;
+    padding-bottom: 7rem;
+  }
+  .sheet > section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.2rem 2rem;
+    padding-block: 2.6rem;
+    border-top: 4px solid var(--ink);
+  }
+  .sheet h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .sheet p { max-width: 42rem; font-size: 1.05rem; line-height: 1.85; }
+  .toolbox { display: grid; gap: 1.4rem; margin: 0; }
+  .toolbox > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+  }
+  .toolbox dt { padding-block: 0.3rem; }
+  .toolbox dd { margin: 0; }
+  .certs { margin: 0; padding: 0; list-style: none; }
+  .certs a,
+  summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 0;
+    color: inherit;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: padding 0.25s cubic-bezier(0.25, 1, 0.35, 1), background-color 0.15s ease;
+  }
+  .certs li + li,
+  details { border-top: 2px solid color-mix(in oklab, var(--ink) 18%, transparent); }
+  .certs :is(time),
+  summary span { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary span::after { content: "＋"; display: inline-block; margin-left: 0.6rem; font-weight: 800; transition: rotate 0.2s ease; }
+  details[open] summary span::after { rotate: 45deg; }
+  details .certs { padding: 0 0 0.6rem 1.4rem; }
+  @media (hover: hover) {
+    .certs a:hover,
+    summary:hover { padding-inline: 0.9rem; background: var(--accent-yellow); color: var(--text-on-yellow); }
+  }
+  .sheet .total {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.2rem, 6vw, 4.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .total + p { margin-top: 0.8rem; }
+
+  /* Portrait: the block above, the words below it. */
+  @media (max-width: 820px) and (orientation: portrait) {
+    :global(html[data-theme]) .spot {
+      inset: calc(var(--nav-space) + 0.5rem) 1.5rem auto;
+      width: auto;
+      height: calc(100svh - var(--nav-space) - 19rem);
+    }
+    :global(html[data-theme]) .scene {
+      inset: auto 1.5rem 0;
+      align-items: start;
+      width: auto;
+      height: 17rem;
+    }
+    .copy h2 { font-size: clamp(1.8rem, 8vw, 3rem); }
+    .copy p { margin-top: 0.8rem; line-height: 1.7; }
+    .copy .links { gap: 0 1rem; margin-top: 0.8rem; }
+  }
+  @media (max-width: 720px) {
+    .sheet > section { grid-template-columns: minmax(0, 1fr); padding-block: 2rem; }
+    .toolbox > div { grid-template-columns: minmax(0, 1fr); }
+    .toolbox dt { font-size: 0.95rem; padding-block: 0; }
+  }
+  @media (max-height: 34rem) and (orientation: landscape) {
+    .copy p { margin-top: 0.7rem; font-size: 0.95rem; line-height: 1.6; }
+    .copy .links { gap: 0 0.9rem; margin-top: 0.5rem; font-size: 0.92rem; }
+  }
+</style>
